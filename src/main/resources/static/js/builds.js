@@ -16,7 +16,7 @@ function esc(str) {
     return el.innerHTML;
 }
 
-function fmtPrice(p) { return p != null ? `$${p.toFixed(2)}` : '—'; }
+function fmtPrice(p) { return p != null ? `${p.toFixed(2)} €` : '—'; }
 
 async function apiFetch(path, options = {}) {
     const res = await fetch(API + path, {

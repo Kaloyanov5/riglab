@@ -26,7 +26,7 @@ async function apiFetch(path, options = {}) {
 }
 
 function formatPrice(price) {
-    return price != null ? `$${price.toFixed(2)}` : '—';
+    return price != null ? `${price.toFixed(2)} €` : '—';
 }
 
 function esc(str) {
