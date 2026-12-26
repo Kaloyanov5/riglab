@@ -5,7 +5,6 @@ import github.kaloyanov5.riglab.dto.MessageCode;
 import github.kaloyanov5.riglab.entity.Component;
 import github.kaloyanov5.riglab.performance.Estimate;
 import github.kaloyanov5.riglab.performance.Game;
-import github.kaloyanov5.riglab.performance.PerformanceEstimator;
 import github.kaloyanov5.riglab.recommendation.Recommendation.GameFps;
 import github.kaloyanov5.riglab.recommendation.Recommendation.Kind;
 import github.kaloyanov5.riglab.recommendation.Recommendation.Suggested;
@@ -79,37 +78,16 @@ class Advisor {
                 .orElseThrow();
     }
 
-    /** From 0 to 1, where 1 means that a faster part would make no useful difference. */
-    private static double score(RecommendationRequest request, Candidate c, List<Game> games) {
-        double cpu = c.cpu().getCpuDetails().getMultiCoreScore();
-        return switch (request.use()) {
-            case GAMING -> gamesScore(request, c, games);
-            case STREAMING -> (1 - STREAMING_CPU_WEIGHT) * gamesScore(request, c, games)
-                    + STREAMING_CPU_WEIGHT * Math.min(1, cpu / STREAMING_CPU_ENOUGH);
-            case EDITING -> {
-                double render = Math.min(1, cpu / EDITING_CPU_TOP);
-                double effects = Math.min(1, c.gpu().getGpuDetails().getPerformanceScore() / EDITING_GPU_TOP);
-                // As with games, the weaker side counts extra, so that a fast one cannot hide it
-                yield (EDITING_CPU_WEIGHT * render + (1 - EDITING_CPU_WEIGHT) * effects + Math.min(render, effects)) / 2;
-            }
-            case OFFICE -> Math.min(1, cpu / OFFICE_CPU_ENOUGH);
-        };
+    private static Goal goal(RecommendationRequest request, List<Game> games) {
+        return new Goal(request.use(), request.resolution(), request.target(), games);
     }
 
-    /** Average progress to the target, with the weakest game counted twice so that an easy game cannot hide it. */
-    private static double gamesScore(RecommendationRequest request, Candidate c, List<Game> games) {
-        double sum = 0, weakest = 1;
-        for (Game game : games) {
-            double progress = Math.min(1, (double) estimate(request, c, game).fps() / request.target());
-            sum += progress;
-            weakest = Math.min(weakest, progress);
-        }
-        return (sum + weakest) / (games.size() + 1);
+    private static double score(RecommendationRequest request, Candidate c, List<Game> games) {
+        return goal(request, games).score(c.cpu(), c.gpu());
     }
 
     private static Estimate estimate(RecommendationRequest request, Candidate c, Game game) {
-        return PerformanceEstimator.estimate(game, c.cpu().getCpuDetails().getGamingScore(),
-                c.gpu().getGpuDetails().getPerformanceScore(), request.resolution());
+        return goal(request, List.of(game)).estimate(game, c.cpu(), c.gpu());
     }
 
     private Suggested describe(RecommendationRequest request, Candidate build, List<Kind> kinds,

@@ -143,7 +143,7 @@ class BuildGenerator {
      * The compatibility check lets unknown values pass, because the visitor can look them up. The advisor
      * must not guess, so it skips parts an admin has added without the values it decides by.
      */
-    private static boolean wellKnown(Component p) {
+    static boolean wellKnown(Component p) {
         if (p.getPrice() == null) return false;
         return switch (p.getType()) {
             case CPU -> p.getPowerConsumption() != null && p.getCpuDetails() != null && known(p.getCpuDetails().getSocket(),

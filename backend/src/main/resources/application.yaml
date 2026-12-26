@@ -53,3 +53,4 @@ app:
     register: { max: 5, per: 10m }
     check: { max: 120, per: 1m }
     generate: { max: 20, per: 1m }
+    suggest: { max: 60, per: 1m }

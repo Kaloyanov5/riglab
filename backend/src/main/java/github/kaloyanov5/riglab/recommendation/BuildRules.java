@@ -74,6 +74,12 @@ public final class BuildRules {
     static final double EDITING_GPU_TOP = 30_000;
     static final double EDITING_CPU_WEIGHT = 0.6;
 
+    /** A suggested swap must raise the score, and the average FPS, at least this many times to be worth the trouble. */
+    static final double WORTH_SWAPPING = 1.03;
+    /** A part that replaces one that does not fit may cost this many times more, before a slower one is offered instead. */
+    static final double FIX_PRICE_LIMIT = 1.25;
+    static final int MAX_SUGGESTIONS = 3;
+
     /** A game below this share of the target is mentioned as a drawback. */
     static final double FAR_FROM_TARGET = 0.75;
 

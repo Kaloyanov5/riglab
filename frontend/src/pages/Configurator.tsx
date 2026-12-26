@@ -7,6 +7,7 @@ import { useData } from '../data'
 import { useI18n } from '../i18n'
 import { SPECS, type Part } from '../parts'
 import { Performance } from '../Performance'
+import { Suggestions, useSuggestions } from '../Suggestions'
 import { Confirm, PageHead, PartFacts, PartImage, Problem, useToast, WithParts } from '../ui'
 import { Picker } from './Picker'
 
@@ -114,6 +115,7 @@ function Summary({ build, label }: { build: ReturnType<typeof useBuild>; label(s
   const { user, setUser } = useData()
   const { chosen } = build
   const check = useCheck(chosen)
+  const suggestions = useSuggestions(chosen)
   const toast = useToast()
   const navigate = useNavigate()
   const [saving, setSaving] = useState(false)
@@ -123,6 +125,10 @@ function Summary({ build, label }: { build: ReturnType<typeof useBuild>; label(s
 
   const empty = Object.keys(chosen).length === 0
   const missing = REQUIRED.filter(slot => !chosen[slot])
+  const broken = Array.isArray(check) && check.length > 0
+  // Without a graphics card a finished build may have a problem that shows only here
+  const fixing = broken || (Array.isArray(suggestions.found) && suggestions.found.some(s => s.solves.length > 0))
+  const advice = check !== 'waiting' && <Suggestions suggestions={suggestions} fixing={fixing} chosen={chosen} onApply={build.replace} />
   const draw = powerDraw(chosen)
   const wattage = Number(chosen.psu?.details?.wattage ?? 0)
   const name = build.name ?? t('config.defaultName')
@@ -165,10 +171,12 @@ function Summary({ build, label }: { build: ReturnType<typeof useBuild>; label(s
           : (
             <div className="notice bad">
               <p><TriangleAlert /><b>{t('config.problems')}</b></p>
-              <ul>{check.map((m, i) => <li key={i}>{message(m)}</li>)}</ul>
+              <ul>{[...new Set(check.map(message))].map(text => <li key={text}>{text}</li>)}</ul>
             </div>
           )}
       </div>
+
+      {fixing && advice}
 
       {!empty && (
         <>
@@ -179,12 +187,13 @@ function Summary({ build, label }: { build: ReturnType<typeof useBuild>; label(s
           {missing.length > 0 && <p className="hint">{t('config.missing', { parts: missing.map(label).join(', ') })}</p>}
           {error !== undefined && <Problem error={error} />}
           <button className="btn" onClick={save}
-            disabled={saving || missing.length > 0 || !name.trim() || (Array.isArray(check) && check.length > 0)}>
+            disabled={saving || missing.length > 0 || !name.trim() || broken}>
             {t(user ? 'config.save' : 'config.saveLogin')}
           </button>
           <button className="link" onClick={() => setClearing(true)}>{t('config.clear')}</button>
         </>
       )}
+      {!fixing && advice}
       {clearing && (
         <Confirm text={t('config.clearAsk')} yes={t('config.clearYes')} onClose={() => setClearing(false)}
           onYes={() => { build.clear(); setClearing(false) }} />

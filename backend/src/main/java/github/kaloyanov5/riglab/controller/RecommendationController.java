@@ -3,6 +3,8 @@ package github.kaloyanov5.riglab.controller;
 import github.kaloyanov5.riglab.recommendation.Recommendation;
 import github.kaloyanov5.riglab.recommendation.RecommendationRequest;
 import github.kaloyanov5.riglab.recommendation.RecommendationService;
+import github.kaloyanov5.riglab.recommendation.Suggestion;
+import github.kaloyanov5.riglab.recommendation.SuggestionRequest;
 import github.kaloyanov5.riglab.security.CaptchaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,6 +34,13 @@ public class RecommendationController {
     public Recommendation recommend(@Valid @RequestBody RecommendationRequest request, HttpServletRequest httpRequest) {
         captcha.checkIfReachable("generate", httpRequest);
         return recommendations.recommend(request);
+    }
+
+    @PostMapping("/swaps")
+    @Operation(summary = "Suggest up to three swaps for a build",
+            description = "If parts do not fit together, swaps that fix it. Otherwise swaps that make it faster for the same or less money.")
+    public List<Suggestion> suggest(@Valid @RequestBody SuggestionRequest request) {
+        return recommendations.suggest(request);
     }
 
     @GetMapping("/examples")
