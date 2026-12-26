@@ -1,1 +1,65 @@
-Category illustrations: drawn for RigLab.
+IMAGE CREDITS
+
+Category illustrations (/images/categories): drawn for RigLab.
+
+Part photos (/images/components), from Wikimedia Commons, resized, otherwise unchanged:
+
+rx-7900-xtx.jpg
+  "Sapphire AMD Radeon RX 7900 XTX.jpg" by Geni
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Sapphire_AMD_Radeon_RX_7900_XTX.jpg
+
+nh-d15.jpg
+  "NH-D15 with classic fans.jpg" by Kaleb Kloppe
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:NH-D15_with_classic_fans.jpg
+
+ryzen-5-7600.jpg
+  "AMD Ryzen 5 7600 top IMGP6773 smial wp.jpg" by Smial (talk)
+  Licence: FAL (http://artlibre.org/licence/lal/en)
+  Source: https://commons.wikimedia.org/wiki/File:AMD_Ryzen_5_7600_top_IMGP6773_smial_wp.jpg
+
+rtx-3050-6gb.jpg
+  "Gigabyte GeForce RTX 3050 Eagle OC 6GB GV-N3050EAGLE OC-6GD Rev. 1.0 - front view.jpg" by ITEagle Europe - Sebastiaan Broekhoven
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Gigabyte_GeForce_RTX_3050_Eagle_OC_6GB_GV-N3050EAGLE_OC-6GD_Rev._1.0_-_front_view.jpg
+
+rtx-3060-12gb.jpg
+  "Zotac GeForce RTX 3060 12GB VRAM LHR video card.jpg" by Qurren
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg
+
+rtx-5060-ti-16gb.jpg
+  "Nvidia GeForce RTX 5060 Ti 16GB, PNY Overclocked Dual Fan, front.jpg" by FreeMediaKid!
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Nvidia_GeForce_RTX_5060_Ti_16GB,_PNY_Overclocked_Dual_Fan,_front.jpg
+
+ryzen-5-5600g.jpg
+  "AMD@7nm@Zen3@Cezanne@Ryzen 5 5600G@100-000000252 EF 2127SUS 9JP9827S10002 DSCx1.jpg" by FritzchensFritz
+  Licence: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:AMD@7nm@Zen3@Cezanne@Ryzen_5_5600G@100-000000252_EF_2127SUS_9JP9827S10002_DSCx1.jpg
+
+ryzen-9-5900x.jpg
+  "AMD Ryzen 9 5900X by BugWarp 02.jpg" by BugWarp
+  Licence: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:AMD_Ryzen_9_5900X_by_BugWarp_02.jpg
+
+ryzen-5-9600x.jpg
+  "AMD@4nmCCD(6nmIOD)@Zen5@Granite Ridge@Ryzen 5 9600X@100-000001405 BY 2429SUY 9AEQ579S40073 DSCx01.jpg" by FritzchensFritz
+  Licence: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:AMD@4nmCCD(6nmIOD)@Zen5@Granite_Ridge@Ryzen_5_9600X@100-000001405_BY_2429SUY_9AEQ579S40073_DSCx01.jpg
+
+ryzen-9-9950x.jpg
+  "AMD Ryzen 9 9950X 2.jpg" by 4300streetcar
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:AMD_Ryzen_9_9950X_2.jpg
+
+rtx-4070.jpg
+  "2023 Gigabyte GeForce RTX 4070 Aero OC 12GB (3).jpg" by Jacek Halicki
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_(3).jpg
+
+rx-9070-xt.jpg
+  "Sapphire Pulse Radeon RX 9070 XT - Lüfter 1.jpg" by Chaddy
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Sapphire_Pulse_Radeon_RX_9070_XT_-_L%C3%BCfter_1.jpg
