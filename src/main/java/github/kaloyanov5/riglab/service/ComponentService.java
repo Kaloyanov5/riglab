@@ -83,7 +83,7 @@ public class ComponentService {
         component.setType(request.type());
         component.setPrice(request.price());
         component.setPowerConsumption(request.powerConsumption());
-        component.setImageUrl(request.imageUrl());
+        component.setImageUrl(ownImage(request.imageUrl()));
 
         applyDetails(component, request);
 
@@ -99,7 +99,7 @@ public class ComponentService {
         component.setBrand(request.brand());
         component.setPrice(request.price());
         component.setPowerConsumption(request.powerConsumption());
-        component.setImageUrl(request.imageUrl());
+        component.setImageUrl(ownImage(request.imageUrl()));
 
         if (component.getType() != request.type()) {
             clearDetails(component);
@@ -141,6 +141,9 @@ public class ComponentService {
                 d.setThreads(request.cpuThreads());
                 d.setBaseClock(request.cpuBaseClock());
                 d.setBoostClock(request.cpuBoostClock());
+                d.setGamingScore(request.cpuGamingScore());
+                d.setMultiCoreScore(request.cpuMultiCoreScore());
+                d.setIntegratedGraphics(request.cpuIntegratedGraphics());
                 component.setCpuDetails(d);
             }
             case GPU -> {
@@ -189,6 +192,7 @@ public class ComponentService {
                 d.setComponent(component);
                 d.setSupportedFormFactor(request.caseSupportedFormFactor());
                 d.setMaxGpuLengthMm(request.caseMaxGpuLengthMm());
+                d.setMaxCoolerHeightMm(request.caseMaxCoolerHeightMm());
                 component.setCaseDetails(d);
             }
             case STORAGE -> {
@@ -211,9 +215,15 @@ public class ComponentService {
                 d.setMaxTdp(request.coolerMaxTdp());
                 d.setSupportedSockets(request.coolerSupportedSockets());
                 d.setNoiseLevel(request.coolerNoiseLevel());
+                d.setHeightMm(request.coolerHeightMm());
                 component.setCoolerDetails(d);
             }
         }
+    }
+
+    /** The edit form sends back the illustration it was shown; storing it would keep it after a type change. */
+    private static String ownImage(String url) {
+        return url == null || url.isBlank() || url.startsWith(ComponentResponse.ILLUSTRATIONS) ? null : url;
     }
 
     private void clearDetails(Component component) {

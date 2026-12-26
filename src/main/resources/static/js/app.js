@@ -29,7 +29,7 @@ async function apiFetch(path, options = {}) {
     return data;
 }
 
-function formatPrice(price) { return price != null ? `$${price.toFixed(2)}` : ''; }
+function formatPrice(price) { return price != null ? `${price.toFixed(2)} €` : ''; }
 
 function esc(str) {
     const el = document.createElement('span');
@@ -402,7 +402,7 @@ function updateTotals() {
             if (comp.powerConsumption) totalPower += comp.powerConsumption;
         }
     }
-    document.getElementById('total-price').textContent = `$${totalPrice.toFixed(2)}`;
+    document.getElementById('total-price').textContent = `${totalPrice.toFixed(2)} €`;
     document.getElementById('total-power').textContent = `${totalPower}W`;
 }
 

@@ -37,10 +37,11 @@ public class BuildService {
                 .toList();
     }
 
-    public BuildResponse getBuildById(Long id) {
-        return buildRepository.findById(id)
-                .map(BuildResponse::fromEntity)
+    public BuildResponse getBuildById(Long id, String currentUsername) {
+        Build build = buildRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Build", id));
+        assertOwnedBy(build, currentUsername);
+        return BuildResponse.fromEntity(build);
     }
 
     @Transactional

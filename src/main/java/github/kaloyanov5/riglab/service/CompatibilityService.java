@@ -16,6 +16,7 @@ public class CompatibilityService {
 
     public void validateBuildCompatibility(Build build) {
         List<String> errors = checkBuildCompatibility(build);
+        validateDisplayOutput(build, errors);
         if (!errors.isEmpty()) {
             throw new CompatibilityException(String.join("; ", errors));
         }
@@ -29,6 +30,7 @@ public class CompatibilityService {
         validateRamCompatibility(build, errors);
         validateFormFactorCompatibility(build, errors);
         validateGpuClearance(build, errors);
+        validateCoolerClearance(build, errors);
         validateStorageSlots(build, errors);
         validateCoolerSocketSupport(build, errors);
         validateCoolerTdp(build, errors);
@@ -77,7 +79,8 @@ public class CompatibilityService {
         CpuDetails cpuDetails = build.getCpu().getCpuDetails();
         MotherboardDetails mbDetails = build.getMotherboard().getMotherboardDetails();
 
-        if (cpuDetails != null && mbDetails != null) {
+        if (cpuDetails != null && mbDetails != null
+                && cpuDetails.getSocket() != null && mbDetails.getSocket() != null) {
             if (!cpuDetails.getSocket().equalsIgnoreCase(mbDetails.getSocket())) {
                 errors.add("CPU socket (" + cpuDetails.getSocket() + ") does not match motherboard socket (" + mbDetails.getSocket() + ")");
             }
@@ -96,7 +99,7 @@ public class CompatibilityService {
 
         for (Component ram : build.getRamSticks()) {
             RamDetails ramDetails = ram.getRamDetails();
-            if (ramDetails != null && mbDetails.getSupportedRamType() != null) {
+            if (ramDetails != null && ramDetails.getType() != null && mbDetails.getSupportedRamType() != null) {
                 if (!ramDetails.getType().equalsIgnoreCase(mbDetails.getSupportedRamType())) {
                     errors.add("RAM '" + ram.getName() + "' is " + ramDetails.getType() + " but motherboard supports " + mbDetails.getSupportedRamType());
                 }
@@ -139,6 +142,29 @@ public class CompatibilityService {
                     errors.add("GPU length (" + gpuDetails.getLengthMm() + "mm) exceeds case maximum GPU clearance (" + caseDetails.getMaxGpuLengthMm() + "mm)");
                 }
             }
+        }
+    }
+
+    private void validateCoolerClearance(Build build, List<String> errors) {
+        if (build.getPcCase() == null || build.getPcCase().getCaseDetails() == null) return;
+        Integer maxHeight = build.getPcCase().getCaseDetails().getMaxCoolerHeightMm();
+        if (maxHeight == null) return;
+
+        for (Component cooler : build.getCoolers()) {
+            CoolerDetails details = cooler.getCoolerDetails();
+            if (details != null && details.getHeightMm() != null && details.getHeightMm() > maxHeight) {
+                errors.add("Cooler '" + cooler.getName() + "' is " + details.getHeightMm() + "mm tall but the case allows up to " + maxHeight + "mm");
+            }
+        }
+    }
+
+    /**
+     * Checked only when saving: while a build is being assembled, the GPU may simply not be chosen yet.
+     */
+    private void validateDisplayOutput(Build build, List<String> errors) {
+        if (build.getGpu() != null || build.getCpu() == null || build.getCpu().getCpuDetails() == null) return;
+        if (Boolean.FALSE.equals(build.getCpu().getCpuDetails().getIntegratedGraphics())) {
+            errors.add("CPU '" + build.getCpu().getName() + "' has no integrated graphics, so the build needs a GPU");
         }
     }
 

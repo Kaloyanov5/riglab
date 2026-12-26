@@ -22,7 +22,7 @@ public record ComponentRequest(
         ComponentType type,
 
         @Positive(message = "Price must be positive")
-        @Schema(description = "Price in USD", example = "349.99")
+        @Schema(description = "Price in EUR", example = "349.99")
         Double price,
 
         @PositiveOrZero(message = "Power consumption must be zero or positive")
@@ -43,6 +43,12 @@ public record ComponentRequest(
         Double cpuBaseClock,
         @Schema(description = "CPU boost clock in GHz", example = "5.0")
         Double cpuBoostClock,
+        @Schema(description = "CPU gaming score", example = "100")
+        Integer cpuGamingScore,
+        @Schema(description = "CPU multi-core score", example = "18000")
+        Integer cpuMultiCoreScore,
+        @Schema(description = "Whether the CPU has integrated graphics", example = "true")
+        Boolean cpuIntegratedGraphics,
 
         // GPU-specific details
         @Schema(description = "GPU VRAM in GB", example = "16")
@@ -89,6 +95,8 @@ public record ComponentRequest(
         String caseSupportedFormFactor,
         @Schema(description = "Maximum GPU length in mm", example = "400")
         Integer caseMaxGpuLengthMm,
+        @Schema(description = "Maximum CPU cooler height in mm", example = "170")
+        Integer caseMaxCoolerHeightMm,
 
         // Storage-specific details
         @Schema(description = "Storage capacity in GB", example = "1000")
@@ -112,7 +120,9 @@ public record ComponentRequest(
         @Schema(description = "Supported CPU sockets (comma-separated)", example = "AM4, AM5, LGA1700")
         String coolerSupportedSockets,
         @Schema(description = "Noise level in dB", example = "30")
-        Integer coolerNoiseLevel
+        Integer coolerNoiseLevel,
+        @Schema(description = "Cooler height in mm (air coolers only)", example = "158")
+        Integer coolerHeightMm
 ) {}
 
 

@@ -31,4 +31,9 @@ public class CpuDetails {
     private Double baseClock;
     @Positive
     private Double boostClock;
+    @Positive
+    private Integer gamingScore;
+    @Positive
+    private Integer multiCoreScore;
+    private Boolean integratedGraphics; // null = unknown
 }

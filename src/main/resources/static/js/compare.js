@@ -26,7 +26,7 @@ async function apiFetch(path, options = {}) {
 }
 
 function formatPrice(price) {
-    return price != null ? `$${price.toFixed(2)}` : '—';
+    return price != null ? `${price.toFixed(2)} €` : '—';
 }
 
 function esc(str) {
@@ -56,6 +56,8 @@ const specLabels = {
     coolerType: 'Cooler Type', fanSizeMm: 'Fan Size',
     maxTdp: 'Max TDP', supportedSockets: 'Supported Sockets',
     noiseLevel: 'Noise Level',
+    gamingScore: 'Gaming Score', multiCoreScore: 'Multi-Core Score', integratedGraphics: 'Integrated Graphics',
+    maxCoolerHeightMm: 'Max Cooler Height', heightMm: 'Height',
 };
 
 const specUnits = {
@@ -64,6 +66,7 @@ const specUnits = {
     speedMhz: ' MHz', wattage: ' W', maxGpuLengthMm: ' mm',
     readSpeedMbps: ' MB/s', writeSpeedMbps: ' MB/s',
     fanSizeMm: ' mm', maxTdp: ' W', noiseLevel: ' dB',
+    maxCoolerHeightMm: ' mm', heightMm: ' mm',
 };
 
 // Numeric spec keys for comparison highlighting
@@ -72,6 +75,7 @@ const numericSpecs = new Set([
     'recommendedPsu', 'performanceScore', 'ramSlots', 'm2Slots', 'sataConnectors',
     'capacityGb', 'speedMhz', 'wattage', 'maxGpuLengthMm',
     'readSpeedMbps', 'writeSpeedMbps', 'fanSizeMm', 'maxTdp',
+    'gamingScore', 'multiCoreScore', 'maxCoolerHeightMm',
 ]);
 
 // Lower is better for these
