@@ -1,5 +1,6 @@
 package github.kaloyanov5.riglab.service;
 
+import github.kaloyanov5.riglab.dto.MessageCode;
 import github.kaloyanov5.riglab.dto.ComponentRequest;
 import github.kaloyanov5.riglab.dto.ComponentResponse;
 import github.kaloyanov5.riglab.entity.Component;
@@ -40,7 +41,7 @@ public class ComponentService {
     public ComponentResponse getComponentById(Long id) {
         return componentRepository.findById(id)
                 .map(ComponentResponse::fromEntity)
-                .orElseThrow(() -> new ResourceNotFoundException("Component", id));
+                .orElseThrow(() -> new ResourceNotFoundException(MessageCode.COMPONENT_NOT_FOUND));
     }
 
     public List<ComponentResponse> getComponentsByType(ComponentType type) {
@@ -93,7 +94,7 @@ public class ComponentService {
     @Transactional
     public ComponentResponse updateComponent(Long id, ComponentRequest request) {
         Component component = componentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Component", id));
+                .orElseThrow(() -> new ResourceNotFoundException(MessageCode.COMPONENT_NOT_FOUND));
 
         component.setName(request.name());
         component.setBrand(request.brand());
@@ -115,7 +116,7 @@ public class ComponentService {
     @Transactional
     public void deleteComponent(Long id) {
         if (!componentRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Component", id);
+            throw new ResourceNotFoundException(MessageCode.COMPONENT_NOT_FOUND);
         }
         buildRepository.clearComponentReferences(id);
         componentRepository.deleteById(id);
@@ -123,7 +124,7 @@ public class ComponentService {
 
     public Component getComponentEntity(Long id) {
         return componentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Component", id));
+                .orElseThrow(() -> new ResourceNotFoundException(MessageCode.COMPONENT_NOT_FOUND));
     }
 
     /**

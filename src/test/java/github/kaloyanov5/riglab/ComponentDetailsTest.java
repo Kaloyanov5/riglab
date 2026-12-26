@@ -1,5 +1,6 @@
 package github.kaloyanov5.riglab;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,7 +27,7 @@ class ComponentDetailsTest {
     @Autowired MockMvc mvc;
 
     private String create(String json) throws Exception {
-        String body = mvc.perform(post("/api/components").contentType(MediaType.APPLICATION_JSON).content(json))
+        String body = mvc.perform(post("/api/components").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return "/api/components/" + JsonPath.read(body, "$.id");
@@ -42,7 +43,7 @@ class ComponentDetailsTest {
                 .andExpect(jsonPath("$.details.multiCoreScore").value(15000))
                 .andExpect(jsonPath("$.details.integratedGraphics").value(false));
 
-        mvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(put(url).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"X","brand":"B","type":"CPU","cpuSocket":"AM5",
                  "cpuGamingScore":95,"cpuMultiCoreScore":16000,"cpuIntegratedGraphics":true}"""))
                 .andExpect(status().isOk());
@@ -58,12 +59,12 @@ class ComponentDetailsTest {
                 {"name":"X","brand":"B","type":"CPU","imageUrl":"/images/categories/cpu.svg"}""");
         mvc.perform(get(url)).andExpect(jsonPath("$.imageUrl").value("/images/categories/cpu.svg"));
 
-        mvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(put(url).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"X","brand":"B","type":"GPU","imageUrl":"/images/categories/cpu.svg"}"""))
                 .andExpect(status().isOk());
         mvc.perform(get(url)).andExpect(jsonPath("$.imageUrl").value("/images/categories/gpu.svg"));
 
-        mvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(put(url).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"X","brand":"B","type":"GPU","imageUrl":"/images/components/x.jpg"}"""))
                 .andExpect(status().isOk());
         mvc.perform(get(url)).andExpect(jsonPath("$.imageUrl").value("/images/components/x.jpg"));

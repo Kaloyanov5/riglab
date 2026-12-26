@@ -31,6 +31,12 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-root}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      # Google reCAPTCHA: on unless switched off. Keys: https://www.google.com/recaptcha/admin
+      CAPTCHA_ENABLED: ${CAPTCHA_ENABLED:-true}
+      RECAPTCHA_V3_SITE_KEY: ${RECAPTCHA_V3_SITE_KEY:-}
+      RECAPTCHA_V3_SECRET_KEY: ${RECAPTCHA_V3_SECRET_KEY:-}
+      RECAPTCHA_V2_SITE_KEY: ${RECAPTCHA_V2_SITE_KEY:-}
+      RECAPTCHA_V2_SECRET_KEY: ${RECAPTCHA_V2_SECRET_KEY:-}
     ports:
       - "8080:8080"
     restart: unless-stopped

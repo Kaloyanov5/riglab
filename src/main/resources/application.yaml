@@ -24,6 +24,8 @@ springdoc:
   api-docs:
     path: /api-docs
   swagger-ui:
+    csrf:
+      enabled: true
     path: /swagger-ui.html
     operations-sorter: method
     tags-sorter: alpha
@@ -36,3 +38,17 @@ app:
   admin:
     username: ${ADMIN_USERNAME:admin}
     password: ${ADMIN_PASSWORD:admin123}
+  captcha:
+    # Google reCAPTCHA on login and registration. Turn off only for tests and offline demos.
+    enabled: ${CAPTCHA_ENABLED:true}
+    v3-site-key: ${RECAPTCHA_V3_SITE_KEY:}
+    v3-secret-key: ${RECAPTCHA_V3_SECRET_KEY:}
+    v2-site-key: ${RECAPTCHA_V2_SITE_KEY:}
+    v2-secret-key: ${RECAPTCHA_V2_SECRET_KEY:}
+    threshold: ${RECAPTCHA_THRESHOLD:0.5}
+    hostnames: ${RECAPTCHA_HOSTNAMES:localhost}
+  # Calls allowed per address
+  rate-limit:
+    login: { max: 10, per: 1m }
+    register: { max: 5, per: 10m }
+    check: { max: 120, per: 1m }

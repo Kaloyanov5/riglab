@@ -1,5 +1,6 @@
 package github.kaloyanov5.riglab;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import github.kaloyanov5.riglab.entity.Build;
 import github.kaloyanov5.riglab.entity.Role;
 import github.kaloyanov5.riglab.entity.User;
@@ -89,16 +90,16 @@ class BuildAccessTest {
 
     @Test
     void compatibilityChecksStayPublic() throws Exception {
-        mvc.perform(post("/api/builds/check-compatibility").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mvc.perform(post("/api/builds/check-compatibility").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isOk());
-        mvc.perform(post("/api/builds/check-compatibility/batch").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/builds/check-compatibility/batch").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"slot\":\"cpu\",\"current\":{},\"candidateIds\":[999999]}"))
                 .andExpect(status().isOk());
     }
 
     @Test
     void savingNeedsLogin() throws Exception {
-        mvc.perform(post("/api/builds").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mvc.perform(post("/api/builds").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
     }
 }

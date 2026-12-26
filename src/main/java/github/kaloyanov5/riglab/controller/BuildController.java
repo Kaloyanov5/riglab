@@ -1,5 +1,9 @@
 package github.kaloyanov5.riglab.controller;
 
+import github.kaloyanov5.riglab.dto.Message;
+import github.kaloyanov5.riglab.dto.MessageCode;
+import jakarta.validation.groups.Default;
+import org.springframework.validation.annotation.Validated;
 import github.kaloyanov5.riglab.dto.BatchCompatibilityRequest;
 import github.kaloyanov5.riglab.dto.BuildRequest;
 import github.kaloyanov5.riglab.dto.BuildResponse;
@@ -62,7 +66,7 @@ public class BuildController {
             @ApiResponse(responseCode = "400", description = "Validation or compatibility error"),
             @ApiResponse(responseCode = "401", description = "Authentication required")
     })
-    public ResponseEntity<BuildResponse> createBuild(@Valid @RequestBody BuildRequest request,
+    public ResponseEntity<BuildResponse> createBuild(@Validated({Default.class, BuildRequest.Saving.class}) @RequestBody BuildRequest request,
                                                      Authentication authentication) {
         String username = authentication != null ? authentication.getName() : null;
         return ResponseEntity.status(HttpStatus.CREATED).body(buildService.createBuild(request, username));
@@ -71,7 +75,7 @@ public class BuildController {
     @PutMapping("/{id}")
     @Operation(summary = "Update a build (must be owner)")
     public ResponseEntity<BuildResponse> updateBuild(@PathVariable Long id,
-                                                     @Valid @RequestBody BuildRequest request,
+                                                     @Validated({Default.class, BuildRequest.Saving.class}) @RequestBody BuildRequest request,
                                                      Authentication authentication) {
         return ResponseEntity.ok(buildService.updateBuild(id, request, authentication.getName()));
     }
@@ -85,10 +89,9 @@ public class BuildController {
 
     @PostMapping("/check-compatibility")
     @Operation(summary = "Check build compatibility (no save)")
-    public ResponseEntity<Map<String, Object>> checkCompatibility(@RequestBody BuildRequest request) {
+    public ResponseEntity<CompatibilityResult> checkCompatibility(@Valid @RequestBody BuildRequest request) {
         Build build = buildService.buildFromRequest(request);
-        List<String> errors = compatibilityService.checkBuildCompatibility(build);
-        return ResponseEntity.ok(Map.of("compatible", errors.isEmpty(), "errors", errors));
+        return ResponseEntity.ok(CompatibilityResult.of(compatibilityService.checkBuildCompatibility(build)));
     }
 
     @PostMapping("/check-compatibility/batch")
@@ -103,12 +106,11 @@ public class BuildController {
             try {
                 candidate = componentService.getComponentEntity(candidateId);
             } catch (ResourceNotFoundException ex) {
-                results.put(candidateId, new CompatibilityResult(false, List.of("Component not found")));
+                results.put(candidateId, CompatibilityResult.of(List.of(Message.of(MessageCode.COMPONENT_NOT_FOUND))));
                 continue;
             }
             substituteIntoSlot(base, req.slot(), candidate);
-            List<String> errors = compatibilityService.checkBuildCompatibility(base);
-            results.put(candidateId, new CompatibilityResult(errors.isEmpty(), errors));
+            results.put(candidateId, CompatibilityResult.of(compatibilityService.checkBuildCompatibility(base)));
         }
 
         return ResponseEntity.ok(results);

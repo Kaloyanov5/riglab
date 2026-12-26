@@ -1,5 +1,8 @@
 package github.kaloyanov5.riglab.service;
 
+import static github.kaloyanov5.riglab.dto.MessageCode.*;
+import github.kaloyanov5.riglab.dto.Message;
+import github.kaloyanov5.riglab.dto.MessageCode;
 import github.kaloyanov5.riglab.entity.Build;
 import github.kaloyanov5.riglab.entity.Component;
 import github.kaloyanov5.riglab.entity.ComponentType;
@@ -24,8 +27,8 @@ class CompatibilityServiceTest {
         assertThat(service.checkBuildCompatibility(build)).isEmpty();
     }
 
-    private void assertOnlyError(String fragment) {
-        assertThat(service.checkBuildCompatibility(build)).singleElement().asString().contains(fragment);
+    private void assertOnlyError(MessageCode code, Object... params) {
+        assertThat(service.checkBuildCompatibility(build)).containsExactly(Message.of(code, params));
     }
 
     @Test
@@ -61,19 +64,19 @@ class CompatibilityServiceTest {
             case STORAGE -> b.setStorageDevices(List.of(wrong));
             case COOLER -> b.setCoolers(List.of(wrong));
         }
-        assertThat(service.checkBuildCompatibility(b)).anyMatch(e -> e.contains("is not a"));
+        assertThat(service.checkBuildCompatibility(b)).anyMatch(e -> e.code() == WRONG_PART_TYPE);
     }
 
     @Test
     void cpuSocketMustMatchMotherboard() {
         build.setCpu(cpu("AM4", 105));
-        assertOnlyError("does not match motherboard socket");
+        assertOnlyError(SOCKET_MISMATCH, "cpu", "AM4", "board", "AM5");
     }
 
     @Test
     void ramTypeMustMatchMotherboard() {
         build.setRamSticks(List.of(ram("DDR4")));
-        assertOnlyError("is DDR4 but motherboard supports DDR5");
+        assertOnlyError(RAM_TYPE_MISMATCH, "part", "Test RAM", "type", "DDR4", "supported", "DDR5");
     }
 
     @Test
@@ -81,19 +84,19 @@ class CompatibilityServiceTest {
         build.setRamSticks(List.of(ram("DDR5"), ram("DDR5")));
         assertCompatible();
         build.setRamSticks(List.of(ram("DDR5"), ram("DDR5"), ram("DDR5")));
-        assertOnlyError("Too many RAM sticks (3)");
+        assertOnlyError(RAM_TOO_MANY, "count", 3, "slots", 2);
     }
 
     @Test
     void motherboardMustFitTheCase() {
         build.setPcCase(pcCase("Micro-ATX, Mini-ITX", 320));
-        assertOnlyError("form factor (ATX) is not supported by case");
+        assertOnlyError(CASE_FORM_FACTOR, "board", "ATX", "supported", "Micro-ATX, Mini-ITX");
     }
 
     @Test
     void atxBoardDoesNotFitACaseListingOnlyMicroAtxOrEAtx() {
         build.setPcCase(pcCase("E-ATX, Micro-ATX", 320));
-        assertOnlyError("form factor (ATX) is not supported by case");
+        assertOnlyError(CASE_FORM_FACTOR, "board", "ATX", "supported", "E-ATX, Micro-ATX");
     }
 
     @Test
@@ -101,7 +104,7 @@ class CompatibilityServiceTest {
         build.setPcCase(pcCase("ATX", 300));
         assertCompatible();
         build.setPcCase(pcCase("ATX", 299));
-        assertOnlyError("exceeds case maximum GPU clearance");
+        assertOnlyError(GPU_TOO_LONG, "length", 300, "max", 299);
     }
 
     @Test
@@ -110,7 +113,7 @@ class CompatibilityServiceTest {
         build.getCoolers().get(0).getCoolerDetails().setHeightMm(155);
         assertCompatible();
         build.getCoolers().get(0).getCoolerDetails().setHeightMm(165);
-        assertOnlyError("is 165mm tall but the case allows up to 155mm");
+        assertOnlyError(COOLER_TOO_TALL, "part", "Test COOLER", "height", 165, "max", 155);
         build.getCoolers().get(0).getCoolerDetails().setHeightMm(null); // liquid cooler
         assertCompatible();
     }
@@ -121,7 +124,7 @@ class CompatibilityServiceTest {
         build.getCpu().getCpuDetails().setIntegratedGraphics(false);
         assertThatThrownBy(() -> service.validateBuildCompatibility(build))
                 .isInstanceOf(CompatibilityException.class)
-                .hasMessageContaining("has no integrated graphics");
+                .hasMessageContaining("NO_DISPLAY_OUTPUT");
         build.getCpu().getCpuDetails().setIntegratedGraphics(true);
         assertThatCode(() -> service.validateBuildCompatibility(build)).doesNotThrowAnyException();
     }
@@ -136,7 +139,7 @@ class CompatibilityServiceTest {
     @Test
     void m2DrivesMustFitTheSlots() {
         build.setStorageDevices(List.of(storage("NVMe", "M.2"), storage("NVMe", "M.2")));
-        assertOnlyError("Too many M.2/NVMe drives (2)");
+        assertOnlyError(M2_TOO_MANY, "count", 2, "slots", 1);
     }
 
     @Test
@@ -144,13 +147,13 @@ class CompatibilityServiceTest {
         build.setStorageDevices(List.of(storage("NVMe", "M.2"), storage("HDD", "SATA")));
         assertCompatible();
         build.setStorageDevices(List.of(storage("SSD", "SATA"), storage("HDD", "SATA")));
-        assertOnlyError("Too many SATA drives (2)");
+        assertOnlyError(SATA_TOO_MANY, "count", 2, "slots", 1);
     }
 
     @Test
     void coolerMustSupportTheCpuSocket() {
         build.setCoolers(List.of(cooler("AM4, LGA1700", 150)));
-        assertOnlyError("does not support CPU socket AM5");
+        assertOnlyError(COOLER_SOCKET, "part", "Test COOLER", "socket", "AM5", "supported", "AM4, LGA1700");
     }
 
     @Test
@@ -158,7 +161,7 @@ class CompatibilityServiceTest {
         build.setCoolers(List.of(cooler("AM5", 105)));
         assertCompatible();
         build.setCoolers(List.of(cooler("AM5", 104)));
-        assertOnlyError("supports up to 104W but CPU TDP is 105W");
+        assertOnlyError(COOLER_TOO_WEAK, "part", "Test COOLER", "max", 104, "tdp", 105);
     }
 
     @Test
@@ -167,7 +170,7 @@ class CompatibilityServiceTest {
         build.setPsu(psu(350));
         assertCompatible();
         build.setPsu(psu(349));
-        assertOnlyError("insufficient for system power draw (350W)");
+        assertOnlyError(PSU_TOO_WEAK, "wattage", 349, "draw", 350, "advised", 420);
     }
 
     @Test
@@ -175,7 +178,7 @@ class CompatibilityServiceTest {
         build.setPsu(psu(600));
         assertCompatible();
         build.setPsu(psu(599));
-        assertOnlyError("GPU recommends at least 600W PSU");
+        assertOnlyError(PSU_BELOW_GPU_ADVICE, "advised", 600, "wattage", 599);
     }
 
     @Test
