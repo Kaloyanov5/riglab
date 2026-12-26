@@ -77,7 +77,8 @@ public class CompatibilityService {
         CpuDetails cpuDetails = build.getCpu().getCpuDetails();
         MotherboardDetails mbDetails = build.getMotherboard().getMotherboardDetails();
 
-        if (cpuDetails != null && mbDetails != null) {
+        if (cpuDetails != null && mbDetails != null
+                && cpuDetails.getSocket() != null && mbDetails.getSocket() != null) {
             if (!cpuDetails.getSocket().equalsIgnoreCase(mbDetails.getSocket())) {
                 errors.add("CPU socket (" + cpuDetails.getSocket() + ") does not match motherboard socket (" + mbDetails.getSocket() + ")");
             }
@@ -96,7 +97,7 @@ public class CompatibilityService {
 
         for (Component ram : build.getRamSticks()) {
             RamDetails ramDetails = ram.getRamDetails();
-            if (ramDetails != null && mbDetails.getSupportedRamType() != null) {
+            if (ramDetails != null && ramDetails.getType() != null && mbDetails.getSupportedRamType() != null) {
                 if (!ramDetails.getType().equalsIgnoreCase(mbDetails.getSupportedRamType())) {
                     errors.add("RAM '" + ram.getName() + "' is " + ramDetails.getType() + " but motherboard supports " + mbDetails.getSupportedRamType());
                 }
