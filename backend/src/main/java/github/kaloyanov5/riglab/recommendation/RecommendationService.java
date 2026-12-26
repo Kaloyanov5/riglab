@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +28,10 @@ public class RecommendationService {
             new RecommendationRequest(550, Use.OFFICE, null, null, null),
             new RecommendationRequest(1000, Use.GAMING, Resolution.FHD, null, null),
             new RecommendationRequest(2500, Use.EDITING, null, null, null));
+
+    private static final Duration EXAMPLES_KEPT = Duration.ofMinutes(1);
+    private record Kept(List<Example> examples, Instant until) {}
+    private Kept kept = new Kept(List.of(), Instant.MIN);
 
     private final ComponentRepository components;
     private final Games games;
@@ -40,9 +46,16 @@ public class RecommendationService {
         return advisor().recommend(request);
     }
 
-    /** The balanced build for a few fixed questions, or the fastest one where there is no balanced build. */
-    @Transactional(readOnly = true)
-    public List<Example> examples() {
+    /**
+     * The balanced build for a few fixed questions, or the fastest one where there is no balanced build.
+     * Worked out at most once a minute, because anyone may ask as often as they like.
+     */
+    public synchronized List<Example> examples() {
+        if (Instant.now().isAfter(kept.until())) kept = new Kept(findExamples(), Instant.now().plus(EXAMPLES_KEPT));
+        return kept.examples();
+    }
+
+    private List<Example> findExamples() {
         Advisor advisor = advisor();
         List<Example> examples = new ArrayList<>();
         for (RecommendationRequest request : EXAMPLES) {

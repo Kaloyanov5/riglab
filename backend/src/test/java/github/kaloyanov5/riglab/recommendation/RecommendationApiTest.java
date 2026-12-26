@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -26,6 +27,7 @@ class RecommendationApiTest {
 
     @Autowired MockMvc mvc;
     @Autowired CatalogSeeder seeder;
+    @Autowired RecommendationService service;
 
     @BeforeEach
     void load() {
@@ -65,6 +67,11 @@ class RecommendationApiTest {
         }
         mvc.perform(post("/api/recommendations").contentType(MediaType.APPLICATION_JSON).content("{\"budget\":1500,\"use\":\"GAMING\"}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void examplesAreNotWorkedOutForEveryVisitor() {
+        assertThat(service.examples()).isSameAs(service.examples());
     }
 
     @Test
