@@ -97,7 +97,7 @@ class Advisor {
                 : allGames.stream().filter(g -> SAMPLE_GAMES.contains(g.id())).toList();
         List<GameFps> fps = shown.stream().map(g -> {
             Estimate e = estimate(request, build, g);
-            return new GameFps(g.id(), g.name(), e.fps(), e.limitedBy());
+            return new GameFps(g.id(), g.name(), e.fps(), e.limitedBy(), g.reachable(request.target()));
         }).toList();
 
         List<Message> reasons = new ArrayList<>();
@@ -108,9 +108,10 @@ class Advisor {
 
         if (kinds.contains(Kind.FASTEST)) {
             boolean targetReached = request.use().playsGames()
-                    && counted.stream().allMatch(g -> estimate(request, build, g).fps() >= request.target());
+                    && counted.stream().allMatch(g -> estimate(request, build, g).fps() >= g.reachable(request.target()));
             if (targetReached) {
-                reasons.add(Message.of(MessageCode.REASON_TARGET, "target", request.target()));
+                boolean locked = counted.stream().anyMatch(g -> g.reachable(request.target()) < request.target());
+                reasons.add(Message.of(locked ? MessageCode.REASON_TARGET_OR_LOCK : MessageCode.REASON_TARGET, "target", request.target()));
             } else {
                 reasons.add(Message.of(MessageCode.REASON_FASTEST));
             }
@@ -139,9 +140,9 @@ class Advisor {
 
         if (!picked.isEmpty()) {
             reasons.add(aboutPicks(build, usual.get(kinds.getFirst()), fps));
-            fps.stream().filter(g -> g.fps() < request.target() * FAR_FROM_TARGET)
-                    .min(Comparator.comparingInt(GameFps::fps))
-                    .ifPresent(g -> drawbacks.add(Message.of(MessageCode.DRAWBACK_FAR, "game", g.name(), "target", request.target())));
+            shown.stream().filter(g -> estimate(request, build, g).fps() < g.reachable(request.target()) * FAR_FROM_TARGET)
+                    .min(Comparator.comparingInt(g -> estimate(request, build, g).fps()))
+                    .ifPresent(g -> drawbacks.add(Message.of(MessageCode.DRAWBACK_FAR, "game", g.name(), "target", g.reachable(request.target()))));
         }
         if (request.use().playsGames() && !kinds.contains(Kind.BALANCED) && chosen.containsKey(Kind.BALANCED)
                 && build.ramGb() < chosen.get(Kind.BALANCED).ramGb()) {
@@ -158,12 +159,15 @@ class Advisor {
             if (cpu > 0 && gpu <= 0) return Message.of(MessageCode.REASON_MORE_CPU, "cpu", build.cpu().getName());
             if (gpu > 0 && cpu <= 0) return Message.of(MessageCode.REASON_MORE_GPU, "gpu", build.gpu().getName());
         }
-        GameFps slowest = fps.stream().min(Comparator.comparingInt(GameFps::fps)).orElseThrow();
+        // A game at its own limit says nothing about the parts, unless there is no other
+        GameFps slowest = fps.stream().min(Comparator.comparing((GameFps g) -> g.limitedBy() == Estimate.Limit.GAME)
+                .thenComparingInt(GameFps::fps)).orElseThrow();
         return switch (slowest.limitedBy()) {
             case CPU -> Message.of(MessageCode.REASON_CPU_LIMIT, "game", slowest.name());
             case GPU -> Message.of(MessageCode.REASON_GPU_SHARE, "game", slowest.name(),
                     "percent", Math.round(100f * Candidate.price(build.gpu()) / build.cents()));
             case BALANCED -> Message.of(MessageCode.REASON_EVEN, "game", slowest.name());
+            case GAME -> Message.of(MessageCode.REASON_GAME_LIMIT, "game", slowest.name(), "fps", slowest.fps());
         };
     }
 

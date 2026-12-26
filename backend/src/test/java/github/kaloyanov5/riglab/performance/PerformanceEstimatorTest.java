@@ -17,7 +17,7 @@ class PerformanceEstimatorTest {
 
     /** 100 FPS per 1000 processor points; 10, 5 and 2 per 1000 graphics points. */
     private static final Game GAME = new Game("g", "G", "High", 100,
-            Map.of(Resolution.FHD, 10.0, Resolution.QHD, 5.0, Resolution.UHD, 2.0), "");
+            Map.of(Resolution.FHD, 10.0, Resolution.QHD, 5.0, Resolution.UHD, 2.0), null, "");
 
     private final List<Game> games = new Games().all();
 
@@ -38,6 +38,15 @@ class PerformanceEstimatorTest {
     }
 
     @Test
+    void aGameCanHaveItsOwnLimit() {
+        Game locked = new Game("l", "L", "High", 100, GAME.gpu(), 60, "");
+        assertThat(estimate(locked, 1000, 20_000, Resolution.FHD)).isEqualTo(new Estimate(60, Limit.GAME));
+        assertThat(estimate(locked, 1000, 20_000, Resolution.UHD)).isEqualTo(new Estimate(40, Limit.GPU));
+        assertThat(locked.reachable(144)).isEqualTo(60);
+        assertThat(GAME.reachable(144)).isEqualTo(144);
+    }
+
+    @Test
     void overallNeedsMoreThanHalfOfTheGames() {
         Estimate cpu = new Estimate(1, Limit.CPU);
         Estimate gpu = new Estimate(1, Limit.GPU);
@@ -49,8 +58,8 @@ class PerformanceEstimatorTest {
 
     @Test
     void everyGameIsCompleteAndHarderAtHigherResolutions() {
-        assertThat(games).hasSize(29);
-        assertThat(new HashSet<>(games.stream().map(Game::id).toList())).hasSize(29);
+        assertThat(games).hasSize(21);
+        assertThat(new HashSet<>(games.stream().map(Game::id).toList())).hasSize(21);
         assertThat(games).allSatisfy(g -> {
             assertThat(g.name()).isNotBlank();
             assertThat(g.quality()).isNotBlank();
@@ -79,15 +88,16 @@ class PerformanceEstimatorTest {
                 new Measured("cs2", 8263, Resolution.QHD, 85),
                 new Measured("hogwarts-legacy", 28910, Resolution.QHD, 128),
                 new Measured("hogwarts-legacy", 10596, Resolution.FHD, 63),
-                new Measured("black-myth-wukong", 36676, Resolution.UHD, 42),
-                new Measured("black-myth-wukong", 8637, Resolution.FHD, 22),
+                new Measured("far-cry-6", 17967, Resolution.UHD, 69),
+                new Measured("far-cry-6", 8637, Resolution.QHD, 68),
+                new Measured("elden-ring", 13832, Resolution.UHD, 53),
                 new Measured("baldurs-gate-3", 27920, Resolution.QHD, 187),
                 new Measured("witcher-3", 17557, Resolution.UHD, 56),
                 new Measured("red-dead-redemption-2", 17967, Resolution.UHD, 56),
                 new Measured("ea-fc-26", 17557, Resolution.QHD, 179),
                 new Measured("marvel-rivals", 19079, Resolution.QHD, 66),
                 new Measured("gta-5", 16917, Resolution.UHD, 112),
-                new Measured("starfield", 28910, Resolution.UHD, 91)
+                new Measured("ac-shadows", 22267, Resolution.QHD, 53)
         ).map(m -> {
             Game game = games.stream().filter(g -> g.id().equals(m.game())).findFirst().orElseThrow();
             return Math.abs(estimate(game, 1285, m.score(), m.resolution()).fps() / m.fps() - 1);

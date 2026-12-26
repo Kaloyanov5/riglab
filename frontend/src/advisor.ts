@@ -19,7 +19,7 @@ export interface Suggested {
   kinds: Kind[]
   parts: BuildIds
   price: number
-  games: { id: string; name: string; fps: number; limitedBy: Limit }[]
+  games: { id: string; name: string; fps: number; limitedBy: Limit; target: number }[]
   reasons: Message[]
   drawbacks: Message[]
 }

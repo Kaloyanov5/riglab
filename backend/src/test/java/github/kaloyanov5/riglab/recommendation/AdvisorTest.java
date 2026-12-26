@@ -35,8 +35,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 class AdvisorTest {
 
-    private static final List<String> CPU_HEAVY = List.of("space-marine-2", "hogwarts-legacy");
-    private static final List<String> GPU_HEAVY = List.of("black-myth-wukong", "arc-raiders");
+    private static final List<String> CPU_HEAVY = List.of("gta-5", "apex-legends");
+    private static final List<String> GPU_HEAVY = List.of("ac-shadows", "arc-raiders");
 
     @Autowired ComponentRepository components;
     @Autowired CatalogSeeder seeder;
@@ -163,8 +163,8 @@ class AdvisorTest {
 
     @Test
     void thePickedGamesMoveTheMoney() {
-        Suggested forCpu = fastest(gaming(1300, Resolution.FHD, CPU_HEAVY, 144));
-        Suggested forGpu = fastest(gaming(1300, Resolution.FHD, GPU_HEAVY, 144));
+        Suggested forCpu = fastest(gaming(1300, Resolution.FHD, CPU_HEAVY, 240));
+        Suggested forGpu = fastest(gaming(1300, Resolution.FHD, GPU_HEAVY, 240));
         assertThat(cpu(forCpu).getPrice()).isGreaterThan(cpu(forGpu).getPrice());
         assertThat(gpu(forCpu).getPrice()).isLessThanOrEqualTo(gpu(forGpu).getPrice());
         assertThat(codes(forCpu.reasons())).contains(MessageCode.REASON_MORE_CPU);
@@ -180,7 +180,18 @@ class AdvisorTest {
     @Test
     void aFarAwayTargetIsAdmitted() {
         Suggested build = fastest(gaming(900, Resolution.UHD, GPU_HEAVY, 144));
-        assertThat(build.drawbacks()).contains(Message.of(MessageCode.DRAWBACK_FAR, "game", "Black Myth: Wukong", "target", 144));
+        assertThat(build.drawbacks()).contains(Message.of(MessageCode.DRAWBACK_FAR, "game", "Assassin's Creed Shadows", "target", 144));
+    }
+
+    @Test
+    void aLockedGameDoesNotAskForMoreThanItsLimit() {
+        Suggested build = fastest(gaming(3000, Resolution.FHD, List.of("elden-ring"), 144));
+        assertThat(build.games().getFirst().fps()).isEqualTo(60);
+        assertThat(build.games().getFirst().target()).isEqualTo(60);
+        assertThat(build.reasons()).contains(Message.of(MessageCode.REASON_TARGET_OR_LOCK, "target", 144),
+                Message.of(MessageCode.REASON_GAME_LIMIT, "game", "Elden Ring", "fps", 60));
+        assertThat(codes(build.drawbacks())).doesNotContain(MessageCode.DRAWBACK_FAR);
+        assertThat(build.price()).isLessThan(1000);
     }
 
     @Test

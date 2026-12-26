@@ -38,7 +38,7 @@ record Goal(Use use, Resolution resolution, int target, List<Game> games) {
     private double gamesScore(Component cpu, Component gpu) {
         double sum = 0, weakest = 1;
         for (Game game : games) {
-            double progress = Math.min(1, (double) estimate(game, cpu, gpu).fps() / target);
+            double progress = Math.min(1, (double) estimate(game, cpu, gpu).fps() / game.reachable(target));
             sum += progress;
             weakest = Math.min(weakest, progress);
         }

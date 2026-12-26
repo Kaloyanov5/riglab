@@ -117,7 +117,7 @@ class RecommendationApiTest {
                 .andExpect(jsonPath("$.length()").value(3))
                 .andExpect(jsonPath("$[0].build.price").isNumber());
         mvc.perform(get("/api/games")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(29))
+                .andExpect(jsonPath("$.length()").value(21))
                 .andExpect(jsonPath("$[0].name").value("Counter-Strike 2"));
     }
 }

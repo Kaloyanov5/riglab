@@ -6,10 +6,10 @@ import type { Part } from './parts'
 import { Loading, Problem } from './ui'
 
 export type Resolution = 'FHD' | 'QHD' | 'UHD'
-export type Limit = 'CPU' | 'GPU' | 'BALANCED'
+export type Limit = 'CPU' | 'GPU' | 'BALANCED' | 'GAME'
 interface Report {
   games: { id: string; name: string; quality: string; estimates: Record<Resolution, { fps: number; limitedBy: Limit }> }[]
-  overall: Record<Resolution, Limit>
+  overall: Record<Resolution, Exclude<Limit, 'GAME'>>
 }
 
 /** Rounded, so an estimate does not look like a measurement. */
@@ -65,8 +65,8 @@ export function Performance({ cpu, gpu }: { cpu?: Part; gpu?: Part }) {
                   <div><b>{game.name}</b><span className="facts">{t('perf.quality', { quality: game.quality })}</span></div>
                   <div className="fps">
                     <b>{t('perf.approx', { fps: rounded(fps) })}</b> FPS
-                    {/* The graphics card being the limit is normal, so only the unusual case is marked */}
-                    {limitedBy === 'CPU' && <div>{t('perf.CPU')}</div>}
+                    {/* The graphics card being the limit is normal, so only the unusual cases are marked */}
+                    {(limitedBy === 'CPU' || limitedBy === 'GAME') && <div>{t(`perf.${limitedBy}`)}</div>}
                   </div>
                 </li>
               )

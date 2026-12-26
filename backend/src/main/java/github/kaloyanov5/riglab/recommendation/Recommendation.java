@@ -22,7 +22,7 @@ public record Recommendation(List<Suggested> builds, Double minimum) {
     public record Suggested(List<Kind> kinds, BuildRequest parts, double price, List<GameFps> games,
                             List<Message> reasons, List<Message> drawbacks) {}
 
-    public record GameFps(String id, String name, int fps, Estimate.Limit limitedBy) {}
+    public record GameFps(String id, String name, int fps, Estimate.Limit limitedBy, int target) {}
 
     /** A ready question with one build of its answer, for the home page. */
     public record Example(RecommendationRequest request, Suggested build) {}

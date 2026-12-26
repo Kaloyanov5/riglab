@@ -30,7 +30,7 @@ class PerformanceApiTest {
     void anyoneCanAskForAnEstimate() throws Exception {
         mvc.perform(get("/api/performance?cpuId={c}&gpuId={g}", cpu(807), gpu(36676)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.games.length()").value(29))
+                .andExpect(jsonPath("$.games.length()").value(21))
                 .andExpect(jsonPath("$.games[0].estimates.FHD.fps").isNumber())
                 .andExpect(jsonPath("$.overall.FHD").value("CPU"));
         mvc.perform(get("/api/performance?cpuId={c}&gpuId={g}", cpu(1385), gpu(8263)))
