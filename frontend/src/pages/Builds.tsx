@@ -1,24 +1,15 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { api } from '../api'
 import { useData } from '../data'
 import { useI18n } from '../i18n'
-import type { Part, PartType } from '../parts'
-import { Confirm, Loading, PageHead, Problem, useToast } from '../ui'
+import { partRows, type BuildParts } from '../savedBuild'
+import { Confirm, Dialog, Loading, PageHead, Problem, useToast } from '../ui'
 
-interface Build {
+interface Build extends BuildParts {
   id: number
-  name: string
-  cpu: Part | null
-  gpu: Part | null
-  motherboard: Part | null
-  ramSticks: Part[]
-  storageDevices: Part[]
-  psu: Part | null
-  pcCase: Part | null
-  coolers: Part[]
   totalPrice: number | null
-  totalPowerConsumption: number
+  shareToken: string | null
 }
 
 export function Builds() {
@@ -28,6 +19,8 @@ export function Builds() {
   const [builds, setBuilds] = useState<Build[]>()
   const [error, setError] = useState<unknown>()
   const [deleting, setDeleting] = useState<Build>()
+  const [sharing, setSharing] = useState<number>()
+  const shared = builds?.find(b => b.id === sharing)
 
   const load = useCallback(() => {
     setError(undefined)
@@ -65,7 +58,7 @@ export function Builds() {
               <span className="price">{money(b.totalPrice)}</span>
             </div>
             <dl className="specs">
-              {rows(b).map(([type, parts]) => (
+              {partRows(b).map(([type, parts]) => (
                 <div key={type}>
                   <dt>{t(`type.${type}`)}</dt>
                   <dd>{parts.length === 0 ? t('common.none') : parts.map((p, i) => (
@@ -74,10 +67,19 @@ export function Builds() {
                 </div>
               ))}
             </dl>
-            <button className="link danger" onClick={() => setDeleting(b)} aria-label={`${t('common.delete')}: ${b.name}`}>{t('common.delete')}</button>
+            <div className="row build-actions">
+              <button className="btn small ghost" onClick={() => setSharing(b.id)} aria-label={`${t(b.shareToken ? 'share.shared' : 'share.share')}: ${b.name}`}>
+                {t(b.shareToken ? 'share.shared' : 'share.share')}
+              </button>
+              <button className="link danger" onClick={() => setDeleting(b)} aria-label={`${t('common.delete')}: ${b.name}`}>{t('common.delete')}</button>
+            </div>
           </article>
         ))}
       </div>
+      {shared && (
+        <Share build={shared} onClose={() => setSharing(undefined)}
+          onChange={shareToken => setBuilds(old => old?.map(b => b.id === shared.id ? { ...b, shareToken } : b))} />
+      )}
       {deleting && (
         <Confirm text={t('builds.deleteAsk', { name: deleting.name })} yes={t('common.delete')}
           onYes={() => remove(deleting)} onClose={() => setDeleting(undefined)} />
@@ -86,7 +88,67 @@ export function Builds() {
   )
 }
 
-const rows = (b: Build): [PartType, Part[]][] => [
-  ['CPU', b.cpu], ['GPU', b.gpu], ['MOTHERBOARD', b.motherboard], ['RAM', b.ramSticks],
-  ['STORAGE', b.storageDevices], ['PSU', b.psu], ['CASE', b.pcCase], ['COOLER', b.coolers],
-].map(([type, parts]) => [type as PartType, ([] as (Part | null)[]).concat(parts as Part).filter(p => p !== null)])
+function Share({ build, onClose, onChange }: { build: Build; onClose(): void; onChange(token: string | null): void }) {
+  const { t } = useI18n()
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<unknown>()
+  const [copied, setCopied] = useState<boolean>()
+  const field = useRef<HTMLInputElement>(null)
+  const link = build.shareToken && `${location.origin}/shared/${build.shareToken}`
+
+  async function change(share: boolean) {
+    setBusy(true)
+    setError(undefined)
+    try {
+      const saved = await api<Build | null>(share ? 'POST' : 'DELETE', `/builds/${build.id}/share`)
+      onChange(saved?.shareToken ?? null)
+      if (!share) toast(t('share.stopped'))
+    } catch (e) {
+      setError(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link!)
+      setCopied(true)
+    } catch {
+      // Without https the browser may refuse; then the visitor copies the marked text
+      field.current!.select()
+      setCopied(false)
+    }
+  }
+
+  return (
+    <Dialog title={t('share.title', { name: build.name })} onClose={onClose}>
+      {error !== undefined && <Problem error={error} />}
+      {link ? (
+        <>
+          <label className="field">
+            {t('share.link')}
+            <input ref={field} readOnly value={link} onFocus={e => e.target.select()} />
+          </label>
+          <div className="row">
+            <button className="btn" onClick={copy}>{t('share.copy')}</button>
+            <Link className="btn ghost" to={`/shared/${build.shareToken}`}>{t('share.open')}</Link>
+          </div>
+          {/* Here and not in a toast, which would be behind the dialog */}
+          <p role="status" hidden={copied === undefined}>{copied !== undefined && t(copied ? 'share.copied' : 'share.copyFailed')}</p>
+          <p className="hint">{t('share.stopHint')}</p>
+          <button className="link danger start" disabled={busy} onClick={() => change(false)}>{t('share.stop')}</button>
+        </>
+      ) : (
+        <>
+          <p>{t('share.about')}</p>
+          <div className="row end">
+            <button className="btn ghost" onClick={onClose}>{t('common.cancel')}</button>
+            <button className="btn" disabled={busy} onClick={() => change(true)}>{t('share.make')}</button>
+          </div>
+        </>
+      )}
+    </Dialog>
+  )
+}

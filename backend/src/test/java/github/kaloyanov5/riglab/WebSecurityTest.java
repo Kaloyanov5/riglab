@@ -77,7 +77,7 @@ class WebSecurityTest {
 
     @Test
     void pagesGoToTheReactAppButTheApiDoesNot() throws Exception {
-        for (String page : new String[]{"/", "/catalog", "/catalog/7", "/login", "/builds", "/admin"}) {
+        for (String page : new String[]{"/", "/catalog", "/catalog/7", "/login", "/builds", "/admin", "/results", "/shared/abc"}) {
             mvc.perform(get(page)).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
         }
         mvc.perform(get("/no/such/page").accept(MediaType.TEXT_HTML))

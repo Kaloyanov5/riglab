@@ -13,6 +13,7 @@ import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { PartPage } from './pages/PartPage'
 import { Results } from './pages/Results'
+import { Shared } from './pages/Shared'
 import { useToast } from './ui'
 
 export function App() {
@@ -33,6 +34,7 @@ export function App() {
         <Route path="/compare" element={<Compare />} />
         <Route path="/login" element={<Login />} />
         <Route path="/builds" element={<Builds />} />
+        <Route path="/shared/:token" element={<Shared />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/credits" element={<Credits />} />
