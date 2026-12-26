@@ -34,5 +34,8 @@ public class CoolerDetails {
 
     @Positive
     private Integer noiseLevel; // dB at max RPM
+
+    @Positive
+    private Integer heightMm; // air coolers only; null for liquid coolers
 }
 

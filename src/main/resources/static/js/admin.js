@@ -206,6 +206,9 @@ function getFieldsForType(type) {
             { key: 'cpuThreads', label: 'Threads', inputType: 'number', min: 1 },
             { key: 'cpuBaseClock', label: 'Base Clock (GHz)', inputType: 'number', step: '0.01', min: 0 },
             { key: 'cpuBoostClock', label: 'Boost Clock (GHz)', inputType: 'number', step: '0.01', min: 0 },
+            { key: 'cpuGamingScore', label: 'Gaming Score', inputType: 'number', min: 1 },
+            { key: 'cpuMultiCoreScore', label: 'Multi-Core Score', inputType: 'number', min: 1 },
+            { key: 'cpuIntegratedGraphics', label: 'Integrated Graphics (true/false)', inputType: 'text' },
         ];
         case 'GPU': return [
             { key: 'gpuVram', label: 'VRAM (GB)', inputType: 'number', min: 1 },
@@ -234,6 +237,7 @@ function getFieldsForType(type) {
         case 'CASE': return [
             { key: 'caseSupportedFormFactor', label: 'Supported Form Factors', inputType: 'text' },
             { key: 'caseMaxGpuLengthMm', label: 'Max GPU Length (mm)', inputType: 'number', min: 1 },
+            { key: 'caseMaxCoolerHeightMm', label: 'Max Cooler Height (mm)', inputType: 'number', min: 1 },
         ];
         case 'STORAGE': return [
             { key: 'storageCapacityGb', label: 'Capacity (GB)', inputType: 'number', min: 1 },
@@ -248,6 +252,7 @@ function getFieldsForType(type) {
             { key: 'coolerMaxTdp', label: 'Max TDP (W)', inputType: 'number', min: 1 },
             { key: 'coolerSupportedSockets', label: 'Supported Sockets', inputType: 'text' },
             { key: 'coolerNoiseLevel', label: 'Noise Level (dB)', inputType: 'number', min: 0 },
+            { key: 'coolerHeightMm', label: 'Height (mm, air coolers only)', inputType: 'number', min: 1 },
         ];
         default: return [];
     }
@@ -256,14 +261,14 @@ function getFieldsForType(type) {
 function detailsToRequestFields(type, details) {
     if (!details) return {};
     const map = {
-        CPU: { socket: 'cpuSocket', cores: 'cpuCores', threads: 'cpuThreads', baseClock: 'cpuBaseClock', boostClock: 'cpuBoostClock' },
+        CPU: { socket: 'cpuSocket', cores: 'cpuCores', threads: 'cpuThreads', baseClock: 'cpuBaseClock', boostClock: 'cpuBoostClock', gamingScore: 'cpuGamingScore', multiCoreScore: 'cpuMultiCoreScore', integratedGraphics: 'cpuIntegratedGraphics' },
         GPU: { vram: 'gpuVram', lengthMm: 'gpuLengthMm', recommendedPsu: 'gpuRecommendedPsu', performanceScore: 'gpuPerformanceScore' },
         MOTHERBOARD: { socket: 'mbSocket', chipset: 'mbChipset', formFactor: 'mbFormFactor', supportedRamType: 'mbSupportedRamType', ramSlots: 'mbRamSlots', m2Slots: 'mbM2Slots', sataConnectors: 'mbSataConnectors' },
         RAM: { capacityGb: 'ramCapacityGb', type: 'ramType', speedMhz: 'ramSpeedMhz' },
         PSU: { wattage: 'psuWattage', efficiencyRating: 'psuEfficiencyRating' },
-        CASE: { supportedFormFactor: 'caseSupportedFormFactor', maxGpuLengthMm: 'caseMaxGpuLengthMm' },
+        CASE: { supportedFormFactor: 'caseSupportedFormFactor', maxGpuLengthMm: 'caseMaxGpuLengthMm', maxCoolerHeightMm: 'caseMaxCoolerHeightMm' },
         STORAGE: { capacityGb: 'storageCapacityGb', storageType: 'storageType', interfaceType: 'storageInterfaceType', readSpeedMbps: 'storageReadSpeedMbps', writeSpeedMbps: 'storageWriteSpeedMbps' },
-        COOLER: { coolerType: 'coolerType', fanSizeMm: 'coolerFanSizeMm', maxTdp: 'coolerMaxTdp', supportedSockets: 'coolerSupportedSockets', noiseLevel: 'coolerNoiseLevel' },
+        COOLER: { coolerType: 'coolerType', fanSizeMm: 'coolerFanSizeMm', maxTdp: 'coolerMaxTdp', supportedSockets: 'coolerSupportedSockets', noiseLevel: 'coolerNoiseLevel', heightMm: 'coolerHeightMm' },
     };
     const result = {};
     const mapping = map[type] || {};

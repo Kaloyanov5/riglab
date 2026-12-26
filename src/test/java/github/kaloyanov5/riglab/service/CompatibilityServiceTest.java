@@ -105,6 +105,35 @@ class CompatibilityServiceTest {
     }
 
     @Test
+    void coolerMustFitTheCase() {
+        build.getPcCase().getCaseDetails().setMaxCoolerHeightMm(155);
+        build.getCoolers().get(0).getCoolerDetails().setHeightMm(155);
+        assertCompatible();
+        build.getCoolers().get(0).getCoolerDetails().setHeightMm(165);
+        assertOnlyError("is 165mm tall but the case allows up to 155mm");
+        build.getCoolers().get(0).getCoolerDetails().setHeightMm(null); // liquid cooler
+        assertCompatible();
+    }
+
+    @Test
+    void savingNeedsADisplayOutput() {
+        build.setGpu(null);
+        build.getCpu().getCpuDetails().setIntegratedGraphics(false);
+        assertThatThrownBy(() -> service.validateBuildCompatibility(build))
+                .isInstanceOf(CompatibilityException.class)
+                .hasMessageContaining("has no integrated graphics");
+        build.getCpu().getCpuDetails().setIntegratedGraphics(true);
+        assertThatCode(() -> service.validateBuildCompatibility(build)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void anUnfinishedBuildMayStillLackAGpu() {
+        build.setGpu(null);
+        build.getCpu().getCpuDetails().setIntegratedGraphics(false);
+        assertCompatible();
+    }
+
+    @Test
     void m2DrivesMustFitTheSlots() {
         build.setStorageDevices(List.of(storage("NVMe", "M.2"), storage("NVMe", "M.2")));
         assertOnlyError("Too many M.2/NVMe drives (2)");

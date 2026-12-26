@@ -141,6 +141,9 @@ public class ComponentService {
                 d.setThreads(request.cpuThreads());
                 d.setBaseClock(request.cpuBaseClock());
                 d.setBoostClock(request.cpuBoostClock());
+                d.setGamingScore(request.cpuGamingScore());
+                d.setMultiCoreScore(request.cpuMultiCoreScore());
+                d.setIntegratedGraphics(request.cpuIntegratedGraphics());
                 component.setCpuDetails(d);
             }
             case GPU -> {
@@ -189,6 +192,7 @@ public class ComponentService {
                 d.setComponent(component);
                 d.setSupportedFormFactor(request.caseSupportedFormFactor());
                 d.setMaxGpuLengthMm(request.caseMaxGpuLengthMm());
+                d.setMaxCoolerHeightMm(request.caseMaxCoolerHeightMm());
                 component.setCaseDetails(d);
             }
             case STORAGE -> {
@@ -211,6 +215,7 @@ public class ComponentService {
                 d.setMaxTdp(request.coolerMaxTdp());
                 d.setSupportedSockets(request.coolerSupportedSockets());
                 d.setNoiseLevel(request.coolerNoiseLevel());
+                d.setHeightMm(request.coolerHeightMm());
                 component.setCoolerDetails(d);
             }
         }

@@ -80,6 +80,8 @@ const specLabels = {
     maxTdp: 'Max TDP',
     supportedSockets: 'Supported Sockets',
     noiseLevel: 'Noise Level',
+    gamingScore: 'Gaming Score', multiCoreScore: 'Multi-Core Score', integratedGraphics: 'Integrated Graphics',
+    maxCoolerHeightMm: 'Max Cooler Height', heightMm: 'Height',
 };
 
 // Units for spec values
@@ -98,6 +100,7 @@ const specUnits = {
     fanSizeMm: ' mm',
     maxTdp: ' W',
     noiseLevel: ' dB',
+    maxCoolerHeightMm: ' mm', heightMm: ' mm',
 };
 
 // ---- Get component ID from URL ----

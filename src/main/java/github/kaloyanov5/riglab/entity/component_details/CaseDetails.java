@@ -25,4 +25,6 @@ public class CaseDetails {
     private String supportedFormFactor; // ATX, Micro-ATX
     @Positive
     private Integer maxGpuLengthMm;
+    @Positive
+    private Integer maxCoolerHeightMm;
 }

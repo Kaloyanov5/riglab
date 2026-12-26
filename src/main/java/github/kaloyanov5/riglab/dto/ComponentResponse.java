@@ -45,6 +45,9 @@ public record ComponentResponse(
             putIfNotNull(details, "threads", d.getThreads());
             putIfNotNull(details, "baseClock", d.getBaseClock());
             putIfNotNull(details, "boostClock", d.getBoostClock());
+            putIfNotNull(details, "gamingScore", d.getGamingScore());
+            putIfNotNull(details, "multiCoreScore", d.getMultiCoreScore());
+            putIfNotNull(details, "integratedGraphics", d.getIntegratedGraphics());
         }
 
         if (component.getGpuDetails() != null) {
@@ -83,6 +86,7 @@ public record ComponentResponse(
             CaseDetails d = component.getCaseDetails();
             putIfNotNull(details, "supportedFormFactor", d.getSupportedFormFactor());
             putIfNotNull(details, "maxGpuLengthMm", d.getMaxGpuLengthMm());
+            putIfNotNull(details, "maxCoolerHeightMm", d.getMaxCoolerHeightMm());
         }
 
         if (component.getStorageDetails() != null) {
@@ -101,6 +105,7 @@ public record ComponentResponse(
             putIfNotNull(details, "maxTdp", d.getMaxTdp());
             putIfNotNull(details, "supportedSockets", d.getSupportedSockets());
             putIfNotNull(details, "noiseLevel", d.getNoiseLevel());
+            putIfNotNull(details, "heightMm", d.getHeightMm());
         }
 
         return details;
