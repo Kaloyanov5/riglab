@@ -1,5 +1,6 @@
 package github.kaloyanov5.riglab.service;
 
+import github.kaloyanov5.riglab.dto.Message;
 import github.kaloyanov5.riglab.entity.Build;
 import github.kaloyanov5.riglab.entity.Component;
 import github.kaloyanov5.riglab.entity.ComponentType;
@@ -11,19 +12,21 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static github.kaloyanov5.riglab.dto.MessageCode.*;
+
 @Service
 public class CompatibilityService {
 
     public void validateBuildCompatibility(Build build) {
-        List<String> errors = checkBuildCompatibility(build);
+        List<Message> errors = checkBuildCompatibility(build);
         validateDisplayOutput(build, errors);
         if (!errors.isEmpty()) {
-            throw new CompatibilityException(String.join("; ", errors));
+            throw new CompatibilityException(errors);
         }
     }
 
-    public List<String> checkBuildCompatibility(Build build) {
-        List<String> errors = new ArrayList<>();
+    public List<Message> checkBuildCompatibility(Build build) {
+        List<Message> errors = new ArrayList<>();
 
         validateComponentTypes(build, errors);
         validateCpuMotherboardSocket(build, errors);
@@ -39,41 +42,41 @@ public class CompatibilityService {
         return errors;
     }
 
-    private void validateComponentTypes(Build build, List<String> errors) {
+    private void validateComponentTypes(Build build, List<Message> errors) {
         if (build.getCpu() != null && build.getCpu().getType() != ComponentType.CPU) {
-            errors.add("Selected CPU component is not a CPU type");
+            errors.add(Message.of(WRONG_PART_TYPE, "part", build.getCpu().getName(), "type", "CPU"));
         }
         if (build.getGpu() != null && build.getGpu().getType() != ComponentType.GPU) {
-            errors.add("Selected GPU component is not a GPU type");
+            errors.add(Message.of(WRONG_PART_TYPE, "part", build.getGpu().getName(), "type", "GPU"));
         }
         if (build.getMotherboard() != null && build.getMotherboard().getType() != ComponentType.MOTHERBOARD) {
-            errors.add("Selected motherboard component is not a MOTHERBOARD type");
+            errors.add(Message.of(WRONG_PART_TYPE, "part", build.getMotherboard().getName(), "type", "MOTHERBOARD"));
         }
         if (build.getPsu() != null && build.getPsu().getType() != ComponentType.PSU) {
-            errors.add("Selected PSU component is not a PSU type");
+            errors.add(Message.of(WRONG_PART_TYPE, "part", build.getPsu().getName(), "type", "PSU"));
         }
         if (build.getPcCase() != null && build.getPcCase().getType() != ComponentType.CASE) {
-            errors.add("Selected case component is not a CASE type");
+            errors.add(Message.of(WRONG_PART_TYPE, "part", build.getPcCase().getName(), "type", "CASE"));
         }
 
         for (Component ram : build.getRamSticks()) {
             if (ram.getType() != ComponentType.RAM) {
-                errors.add("Component '" + ram.getName() + "' is not a RAM type");
+                errors.add(Message.of(WRONG_PART_TYPE, "part", ram.getName(), "type", "RAM"));
             }
         }
         for (Component storage : build.getStorageDevices()) {
             if (storage.getType() != ComponentType.STORAGE) {
-                errors.add("Component '" + storage.getName() + "' is not a STORAGE type");
+                errors.add(Message.of(WRONG_PART_TYPE, "part", storage.getName(), "type", "STORAGE"));
             }
         }
         for (Component cooler : build.getCoolers()) {
             if (cooler.getType() != ComponentType.COOLER) {
-                errors.add("Component '" + cooler.getName() + "' is not a COOLER type");
+                errors.add(Message.of(WRONG_PART_TYPE, "part", cooler.getName(), "type", "COOLER"));
             }
         }
     }
 
-    private void validateCpuMotherboardSocket(Build build, List<String> errors) {
+    private void validateCpuMotherboardSocket(Build build, List<Message> errors) {
         if (build.getCpu() == null || build.getMotherboard() == null) return;
 
         CpuDetails cpuDetails = build.getCpu().getCpuDetails();
@@ -82,32 +85,32 @@ public class CompatibilityService {
         if (cpuDetails != null && mbDetails != null
                 && cpuDetails.getSocket() != null && mbDetails.getSocket() != null) {
             if (!cpuDetails.getSocket().equalsIgnoreCase(mbDetails.getSocket())) {
-                errors.add("CPU socket (" + cpuDetails.getSocket() + ") does not match motherboard socket (" + mbDetails.getSocket() + ")");
+                errors.add(Message.of(SOCKET_MISMATCH, "cpu", cpuDetails.getSocket(), "board", mbDetails.getSocket()));
             }
         }
     }
 
-    private void validateRamCompatibility(Build build, List<String> errors) {
+    private void validateRamCompatibility(Build build, List<Message> errors) {
         if (build.getMotherboard() == null || build.getRamSticks().isEmpty()) return;
 
         MotherboardDetails mbDetails = build.getMotherboard().getMotherboardDetails();
         if (mbDetails == null) return;
 
         if (mbDetails.getRamSlots() != null && build.getRamSticks().size() > mbDetails.getRamSlots()) {
-            errors.add("Too many RAM sticks (" + build.getRamSticks().size() + ") for motherboard which has " + mbDetails.getRamSlots() + " RAM slot(s)");
+            errors.add(Message.of(RAM_TOO_MANY, "count", build.getRamSticks().size(), "slots", mbDetails.getRamSlots()));
         }
 
         for (Component ram : build.getRamSticks()) {
             RamDetails ramDetails = ram.getRamDetails();
             if (ramDetails != null && ramDetails.getType() != null && mbDetails.getSupportedRamType() != null) {
                 if (!ramDetails.getType().equalsIgnoreCase(mbDetails.getSupportedRamType())) {
-                    errors.add("RAM '" + ram.getName() + "' is " + ramDetails.getType() + " but motherboard supports " + mbDetails.getSupportedRamType());
+                    errors.add(Message.of(RAM_TYPE_MISMATCH, "part", ram.getName(), "type", ramDetails.getType(), "supported", mbDetails.getSupportedRamType()));
                 }
             }
         }
     }
 
-    private void validateFormFactorCompatibility(Build build, List<String> errors) {
+    private void validateFormFactorCompatibility(Build build, List<Message> errors) {
         if (build.getMotherboard() == null || build.getPcCase() == null) return;
 
         MotherboardDetails mbDetails = build.getMotherboard().getMotherboardDetails();
@@ -124,13 +127,13 @@ public class CompatibilityService {
                         .toList();
 
                 if (!supported.contains(mbFormFactor.trim().toUpperCase())) {
-                    errors.add("Motherboard form factor (" + mbFormFactor + ") is not supported by case (supports: " + caseFormFactor + ")");
+                    errors.add(Message.of(CASE_FORM_FACTOR, "board", mbFormFactor, "supported", caseFormFactor));
                 }
             }
         }
     }
 
-    private void validateGpuClearance(Build build, List<String> errors) {
+    private void validateGpuClearance(Build build, List<Message> errors) {
         if (build.getGpu() == null || build.getPcCase() == null) return;
 
         GpuDetails gpuDetails = build.getGpu().getGpuDetails();
@@ -139,13 +142,13 @@ public class CompatibilityService {
         if (gpuDetails != null && caseDetails != null) {
             if (gpuDetails.getLengthMm() != null && caseDetails.getMaxGpuLengthMm() != null) {
                 if (gpuDetails.getLengthMm() > caseDetails.getMaxGpuLengthMm()) {
-                    errors.add("GPU length (" + gpuDetails.getLengthMm() + "mm) exceeds case maximum GPU clearance (" + caseDetails.getMaxGpuLengthMm() + "mm)");
+                    errors.add(Message.of(GPU_TOO_LONG, "length", gpuDetails.getLengthMm(), "max", caseDetails.getMaxGpuLengthMm()));
                 }
             }
         }
     }
 
-    private void validateCoolerClearance(Build build, List<String> errors) {
+    private void validateCoolerClearance(Build build, List<Message> errors) {
         if (build.getPcCase() == null || build.getPcCase().getCaseDetails() == null) return;
         Integer maxHeight = build.getPcCase().getCaseDetails().getMaxCoolerHeightMm();
         if (maxHeight == null) return;
@@ -153,7 +156,7 @@ public class CompatibilityService {
         for (Component cooler : build.getCoolers()) {
             CoolerDetails details = cooler.getCoolerDetails();
             if (details != null && details.getHeightMm() != null && details.getHeightMm() > maxHeight) {
-                errors.add("Cooler '" + cooler.getName() + "' is " + details.getHeightMm() + "mm tall but the case allows up to " + maxHeight + "mm");
+                errors.add(Message.of(COOLER_TOO_TALL, "part", cooler.getName(), "height", details.getHeightMm(), "max", maxHeight));
             }
         }
     }
@@ -161,14 +164,14 @@ public class CompatibilityService {
     /**
      * Checked only when saving: while a build is being assembled, the GPU may simply not be chosen yet.
      */
-    private void validateDisplayOutput(Build build, List<String> errors) {
+    private void validateDisplayOutput(Build build, List<Message> errors) {
         if (build.getGpu() != null || build.getCpu() == null || build.getCpu().getCpuDetails() == null) return;
         if (Boolean.FALSE.equals(build.getCpu().getCpuDetails().getIntegratedGraphics())) {
-            errors.add("CPU '" + build.getCpu().getName() + "' has no integrated graphics, so the build needs a GPU");
+            errors.add(Message.of(NO_DISPLAY_OUTPUT, "part", build.getCpu().getName()));
         }
     }
 
-    private void validateStorageSlots(Build build, List<String> errors) {
+    private void validateStorageSlots(Build build, List<Message> errors) {
         if (build.getMotherboard() == null || build.getStorageDevices().isEmpty()) return;
 
         MotherboardDetails mbDetails = build.getMotherboard().getMotherboardDetails();
@@ -190,14 +193,14 @@ public class CompatibilityService {
         }
 
         if (mbDetails.getM2Slots() != null && m2Used > mbDetails.getM2Slots()) {
-            errors.add("Too many M.2/NVMe drives (" + m2Used + ") for motherboard which has " + mbDetails.getM2Slots() + " M.2 slot(s)");
+            errors.add(Message.of(M2_TOO_MANY, "count", m2Used, "slots", mbDetails.getM2Slots()));
         }
         if (mbDetails.getSataConnectors() != null && sataUsed > mbDetails.getSataConnectors()) {
-            errors.add("Too many SATA drives (" + sataUsed + ") for motherboard which has " + mbDetails.getSataConnectors() + " SATA connector(s)");
+            errors.add(Message.of(SATA_TOO_MANY, "count", sataUsed, "slots", mbDetails.getSataConnectors()));
         }
     }
 
-    private void validateCoolerSocketSupport(Build build, List<String> errors) {
+    private void validateCoolerSocketSupport(Build build, List<Message> errors) {
         if (build.getCpu() == null || build.getCoolers().isEmpty()) return;
 
         CpuDetails cpuDetails = build.getCpu().getCpuDetails();
@@ -214,7 +217,7 @@ public class CompatibilityService {
                         .toList();
 
                 if (!supportedSockets.contains(cpuSocket)) {
-                    errors.add("Cooler '" + cooler.getName() + "' does not support CPU socket " + cpuDetails.getSocket() + " (supports: " + coolerDetails.getSupportedSockets() + ")");
+                    errors.add(Message.of(COOLER_SOCKET, "part", cooler.getName(), "socket", cpuDetails.getSocket(), "supported", coolerDetails.getSupportedSockets()));
                 }
             }
         }
@@ -223,7 +226,7 @@ public class CompatibilityService {
     /**
      * Cooler must be rated for at least the CPU's TDP (Component.powerConsumption used as proxy for TDP).
      */
-    private void validateCoolerTdp(Build build, List<String> errors) {
+    private void validateCoolerTdp(Build build, List<Message> errors) {
         if (build.getCpu() == null || build.getCoolers().isEmpty()) return;
         Integer cpuTdp = build.getCpu().getPowerConsumption();
         if (cpuTdp == null) return;
@@ -232,24 +235,24 @@ public class CompatibilityService {
             CoolerDetails details = cooler.getCoolerDetails();
             if (details != null && details.getMaxTdp() != null) {
                 if (details.getMaxTdp() < cpuTdp) {
-                    errors.add("Cooler '" + cooler.getName() + "' supports up to " + details.getMaxTdp() + "W but CPU TDP is " + cpuTdp + "W");
+                    errors.add(Message.of(COOLER_TOO_WEAK, "part", cooler.getName(), "max", details.getMaxTdp(), "tdp", cpuTdp));
                 }
             }
         }
     }
 
-    private void validatePowerRequirements(Build build, List<String> errors) {
+    private void validatePowerRequirements(Build build, List<Message> errors) {
         int totalPower = calculateTotalPowerConsumption(build);
 
         if (build.getPsu() != null) {
             PsuDetails psuDetails = build.getPsu().getPsuDetails();
             if (psuDetails != null && psuDetails.getWattage() != null) {
                 if (psuDetails.getWattage() < totalPower) {
-                    errors.add("PSU wattage (" + psuDetails.getWattage() + "W) is insufficient for system power draw (" + totalPower + "W). Recommended: at least " + (int)(totalPower * 1.2) + "W");
+                    errors.add(Message.of(PSU_TOO_WEAK, "wattage", psuDetails.getWattage(), "draw", totalPower, "advised", (int) (totalPower * 1.2)));
                 }
             } else if (build.getPsu().getPowerConsumption() != null) {
                 if (build.getPsu().getPowerConsumption() < totalPower) {
-                    errors.add("PSU wattage (" + build.getPsu().getPowerConsumption() + "W) is insufficient for system power draw (" + totalPower + "W)");
+                    errors.add(Message.of(PSU_TOO_WEAK, "wattage", build.getPsu().getPowerConsumption(), "draw", totalPower, "advised", (int) (totalPower * 1.2)));
                 }
             }
         }
@@ -263,7 +266,7 @@ public class CompatibilityService {
                         : (build.getPsu().getPowerConsumption() != null ? build.getPsu().getPowerConsumption() : 0);
 
                 if (psuWattage > 0 && psuWattage < gpuDetails.getRecommendedPsu()) {
-                    errors.add("GPU recommends at least " + gpuDetails.getRecommendedPsu() + "W PSU, but current PSU is " + psuWattage + "W");
+                    errors.add(Message.of(PSU_BELOW_GPU_ADVICE, "advised", gpuDetails.getRecommendedPsu(), "wattage", psuWattage));
                 }
             }
         }

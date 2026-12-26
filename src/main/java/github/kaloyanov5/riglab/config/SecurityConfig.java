@@ -1,5 +1,16 @@
 package github.kaloyanov5.riglab.config;
 
+import github.kaloyanov5.riglab.dto.Message;
+import github.kaloyanov5.riglab.dto.MessageCode;
+import github.kaloyanov5.riglab.security.ErrorWriter;
+import java.util.List;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import github.kaloyanov5.riglab.entity.Role;
 import github.kaloyanov5.riglab.entity.User;
 import github.kaloyanov5.riglab.repository.UserRepository;
@@ -18,11 +29,20 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    /** Everything comes from this server, except Google's reCAPTCHA and part photos an admin links to. */
+    private static final String CSP = String.join("; ",
+            "default-src 'self'",
+            "script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/",
+            "frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/",
+            "connect-src 'self' https://www.google.com/recaptcha/",
+            "img-src 'self' data: https:",
+            "style-src 'self' 'unsafe-inline'",
+            "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'");
 
     @Value("${app.admin.username}")
     private String adminUsername;
@@ -49,16 +69,29 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public CsrfTokenRepository csrfTokenRepository() {
+        return CookieCsrfTokenRepository.withHttpOnlyFalse();
+    }
+
+    @Bean
+    public SessionAuthenticationStrategy sessionAuthenticationStrategy(CsrfTokenRepository csrfTokens) {
+        return new CompositeSessionAuthenticationStrategy(List.of(
+                new ChangeSessionIdAuthenticationStrategy(), new CsrfAuthenticationStrategy(csrfTokens)));
+    }
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http, CsrfTokenRepository csrfTokens, ErrorWriter errors) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())
+                // The token travels in a cookie the React app reads and sends back as a header
+                .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
+                .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(CSP)))
                 .authorizeHttpRequests(auth -> auth
                         // Auth endpoints are public
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/me", "/api/auth/logout").permitAll()
 
-                        // Admin-only API mutations (the admin HTML/JS pages themselves are public —
-                        // the JS calls /api/auth/me and redirects non-admins to login)
+                        // Admin-only API mutations (the admin page itself is public: it holds no data
+                        // and sends anyone who is not an admin to the login page)
                         .requestMatchers(HttpMethod.POST, "/api/components/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/components/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/components/**").hasRole("ADMIN")
@@ -76,8 +109,12 @@ public class SecurityConfig {
                         // Everything else (static pages, GET catalog, swagger) is public
                         .anyRequest().permitAll()
                 )
-                // Return JSON 401 for unauthenticated API access instead of redirecting to login form
-                .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                // JSON errors instead of a redirect to a login form
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, e) -> errors.write(response,
+                                HttpStatus.UNAUTHORIZED, Message.of(MessageCode.LOGIN_REQUIRED)))
+                        .accessDeniedHandler((request, response, e) -> errors.write(response, HttpStatus.FORBIDDEN,
+                                Message.of(e instanceof CsrfException ? MessageCode.CSRF_INVALID : MessageCode.FORBIDDEN))))
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
                 .logout(logout -> logout.disable());

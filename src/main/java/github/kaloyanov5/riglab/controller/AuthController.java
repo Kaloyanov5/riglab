@@ -1,5 +1,10 @@
 package github.kaloyanov5.riglab.controller;
 
+import github.kaloyanov5.riglab.security.CaptchaService;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import github.kaloyanov5.riglab.dto.Message;
+import github.kaloyanov5.riglab.dto.MessageCode;
+import github.kaloyanov5.riglab.exception.ErrorResponse;
 import github.kaloyanov5.riglab.dto.LoginRequest;
 import github.kaloyanov5.riglab.dto.RegisterRequest;
 import github.kaloyanov5.riglab.dto.UserResponse;
@@ -33,6 +38,8 @@ public class AuthController {
 
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
+    private final SessionAuthenticationStrategy sessionStrategy;
+    private final CaptchaService captcha;
     private final SecurityContextRepository securityContextRepository =
             new HttpSessionSecurityContextRepository();
 
@@ -43,6 +50,7 @@ public class AuthController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
 
+        captcha.check("register", httpRequest);
         User user = userService.register(request);
 
         authenticate(request.username(), request.password(), httpRequest, httpResponse);
@@ -57,6 +65,7 @@ public class AuthController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
 
+        captcha.check("login", httpRequest);
         authenticate(request.username(), request.password(), httpRequest, httpResponse);
 
         User user = userService.getByUsername(request.username());
@@ -77,7 +86,7 @@ public class AuthController {
     public ResponseEntity<?> me(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()
                 || "anonymousUser".equals(authentication.getPrincipal())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Not authenticated"));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ErrorResponse.of(401, Message.of(MessageCode.LOGIN_REQUIRED)));
         }
         User user = userService.getByUsername(authentication.getName());
         return ResponseEntity.ok(UserResponse.fromEntity(user));
@@ -89,6 +98,9 @@ public class AuthController {
         UsernamePasswordAuthenticationToken token =
                 new UsernamePasswordAuthenticationToken(username, password);
         Authentication auth = authenticationManager.authenticate(token);
+
+        // A new session id and CSRF token, so values known before login are useless after it
+        sessionStrategy.onAuthentication(auth, httpRequest, httpResponse);
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(auth);

@@ -1,5 +1,7 @@
 package github.kaloyanov5.riglab.dto;
 
+import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 
@@ -9,6 +11,7 @@ import java.util.List;
 public record BatchCompatibilityRequest(
         @NotNull
         @Schema(description = "Current build selections (some slots may be empty)")
+        @Valid
         BuildRequest current,
 
         @NotNull
@@ -19,5 +22,6 @@ public record BatchCompatibilityRequest(
 
         @NotNull
         @Schema(description = "Candidate component IDs to test in this slot")
-        List<Long> candidateIds
+        @Size(max = 500)
+        List<@NotNull Long> candidateIds
 ) {}

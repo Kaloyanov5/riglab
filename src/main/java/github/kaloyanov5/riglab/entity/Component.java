@@ -12,7 +12,15 @@ import lombok.Setter;
 @Entity
 @Getter @Setter
 @Table(name = "components")
+// Loads every kind of details in one query; without it each part costs eight more
+@NamedEntityGraph(name = Component.WITH_DETAILS, attributeNodes = {
+        @NamedAttributeNode("cpuDetails"), @NamedAttributeNode("gpuDetails"),
+        @NamedAttributeNode("motherboardDetails"), @NamedAttributeNode("ramDetails"),
+        @NamedAttributeNode("psuDetails"), @NamedAttributeNode("caseDetails"),
+        @NamedAttributeNode("storageDetails"), @NamedAttributeNode("coolerDetails")})
 public class Component {
+
+    public static final String WITH_DETAILS = "Component.withDetails";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

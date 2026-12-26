@@ -1,5 +1,8 @@
 package github.kaloyanov5.riglab.controller;
 
+import github.kaloyanov5.riglab.dto.MessageCode;
+import github.kaloyanov5.riglab.exception.ApiException;
+import java.util.Set;
 import github.kaloyanov5.riglab.dto.ComponentRequest;
 import github.kaloyanov5.riglab.dto.ComponentResponse;
 import github.kaloyanov5.riglab.entity.ComponentType;
@@ -26,6 +29,8 @@ import java.util.List;
 @Tag(name = "Components", description = "PC Component management - CPU, GPU, RAM, Motherboard, PSU, Case, Storage, Cooler")
 public class ComponentController {
 
+    private static final Set<String> SORTABLE = Set.of("name", "brand", "type", "price", "powerConsumption");
+
     private final ComponentService componentService;
 
     @GetMapping
@@ -47,6 +52,9 @@ public class ComponentController {
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
+        if (!SORTABLE.contains(sortBy) || page < 0 || size < 1 || size > 200) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, MessageCode.INVALID_REQUEST);
+        }
         Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         PageRequest pageable = PageRequest.of(page, size, sort);
         return ResponseEntity.ok(componentService.searchComponentsPaged(name, type, minPrice, maxPrice, pageable));

@@ -1,12 +1,11 @@
 package github.kaloyanov5.riglab.exception;
 
-public class ResourceNotFoundException extends RuntimeException {
-    public ResourceNotFoundException(String message) {
-        super(message);
-    }
+import github.kaloyanov5.riglab.dto.MessageCode;
+import org.springframework.http.HttpStatus;
 
-    public ResourceNotFoundException(String resourceName, Long id) {
-        super(resourceName + " not found with id: " + id);
+public class ResourceNotFoundException extends ApiException {
+
+    public ResourceNotFoundException(MessageCode code) {
+        super(HttpStatus.NOT_FOUND, code);
     }
 }
-

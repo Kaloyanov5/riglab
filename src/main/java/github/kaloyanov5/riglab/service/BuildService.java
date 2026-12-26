@@ -1,5 +1,8 @@
 package github.kaloyanov5.riglab.service;
 
+import github.kaloyanov5.riglab.dto.MessageCode;
+import github.kaloyanov5.riglab.exception.ApiException;
+import org.springframework.http.HttpStatus;
 import github.kaloyanov5.riglab.dto.BuildRequest;
 import github.kaloyanov5.riglab.dto.BuildResponse;
 import github.kaloyanov5.riglab.entity.Build;
@@ -39,7 +42,7 @@ public class BuildService {
 
     public BuildResponse getBuildById(Long id, String currentUsername) {
         Build build = buildRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Build", id));
+                .orElseThrow(() -> new ResourceNotFoundException(MessageCode.BUILD_NOT_FOUND));
         assertOwnedBy(build, currentUsername);
         return BuildResponse.fromEntity(build);
     }
@@ -51,7 +54,7 @@ public class BuildService {
         if (ownerUsername != null) {
             User owner = userService.getByUsername(ownerUsername);
             if (buildRepository.existsByOwnerAndNameIgnoreCase(owner, request.name())) {
-                throw new IllegalArgumentException("You already have a build named '" + request.name() + "'");
+                throw new ApiException(HttpStatus.BAD_REQUEST, MessageCode.BUILD_NAME_TAKEN, "name", request.name());
             }
             build.setOwner(owner);
         }
@@ -66,13 +69,13 @@ public class BuildService {
     @Transactional
     public BuildResponse updateBuild(Long id, BuildRequest request, String currentUsername) {
         Build build = buildRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Build", id));
+                .orElseThrow(() -> new ResourceNotFoundException(MessageCode.BUILD_NOT_FOUND));
 
         assertOwnedBy(build, currentUsername);
 
         if (build.getOwner() != null
                 && buildRepository.existsByOwnerAndNameIgnoreCaseAndIdNot(build.getOwner(), request.name(), id)) {
-            throw new IllegalArgumentException("You already have a build named '" + request.name() + "'");
+            throw new ApiException(HttpStatus.BAD_REQUEST, MessageCode.BUILD_NAME_TAKEN, "name", request.name());
         }
 
         build.setName(request.name());
@@ -87,7 +90,7 @@ public class BuildService {
     @Transactional
     public void deleteBuild(Long id, String currentUsername) {
         Build build = buildRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Build", id));
+                .orElseThrow(() -> new ResourceNotFoundException(MessageCode.BUILD_NOT_FOUND));
         assertOwnedBy(build, currentUsername);
         buildRepository.delete(build);
     }
