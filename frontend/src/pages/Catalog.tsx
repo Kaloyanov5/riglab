@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useI18n } from '../i18n'
 import { specLabel, SPECS, TYPES, valuesOf, type Part, type PartType, type Spec } from '../parts'
+import { Select } from '../Select'
 import { PageHead, PartFacts, PartImage, WithParts } from '../ui'
 
 const PAGE_SIZE = 24
@@ -60,38 +61,25 @@ function List({ parts }: { parts: Part[] }) {
   return (
     <div className="catalog">
       <aside aria-label={t('catalog.filters')}>
-        <label className="field">
-          {t('catalog.category')}
-          <select value={type ?? ''} onChange={e => setType(e.target.value as PartType | '')}>
-            <option value="">{t('common.all')}</option>
-            {TYPES.map(x => <option key={x} value={x}>{t(`types.${x}`)}</option>)}
-          </select>
-        </label>
+        <Select label={t('catalog.category')} value={type ?? ''} onChange={v => setType(v as PartType | '')}
+          options={[{ value: '', text: t('common.all') }, ...TYPES.map(x => ({ value: x, text: t(`types.${x}`) }))]} />
         <TextFilter label={t('catalog.search')} type="search" value={get('q')} onChange={q => set({ q })} />
         <div className="pair">
           <TextFilter label={t('catalog.from')} type="number" value={get('min')} onChange={min => set({ min })} />
           <TextFilter label={t('catalog.to')} type="number" value={get('max')} onChange={max => set({ max })} />
         </div>
-        <label className="field">
-          {t('catalog.brand')}
-          <select value={get('brand')} onChange={e => set({ brand: e.target.value })}>
-            <option value="">{t('common.all')}</option>
-            {[...new Set(ofType.map(p => p.brand))].sort().map(b => <option key={b}>{b}</option>)}
-          </select>
-        </label>
+        <Select label={t('catalog.brand')} value={get('brand')} onChange={brand => set({ brand })}
+          options={[{ value: '', text: t('common.all') },
+            ...[...new Set(ofType.map(p => p.brand))].sort().map(b => ({ value: b, text: b }))]} />
         {specs.map(spec => {
           const values = [...new Set(ofType.flatMap(p => valuesOf(p.details?.[spec.key])))]
             .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
           const text = (v: string) => spec.kind === 'yesno' ? t(v === 'true' ? 'common.yes' : 'common.no')
             : has(`value.${v}`) ? t(`value.${v}` as never) : spec.unit ? `${v} ${spec.unit}` : v
           return (
-            <label className="field" key={spec.key}>
-              {spec.filter === 'min' ? t('catalog.atLeast', { spec: t(specLabel(spec.key)) }) : t(specLabel(spec.key))}
-              <select value={get(spec.key)} onChange={e => set({ [spec.key]: e.target.value })}>
-                <option value="">{t('catalog.any')}</option>
-                {values.map(v => <option key={v} value={v}>{text(v)}</option>)}
-              </select>
-            </label>
+            <Select key={spec.key} value={get(spec.key)} onChange={v => set({ [spec.key]: v })}
+              label={spec.filter === 'min' ? t('catalog.atLeast', { spec: t(specLabel(spec.key)) }) : t(specLabel(spec.key))}
+              options={[{ value: '', text: t('catalog.any') }, ...values.map(v => ({ value: v, text: text(v) }))]} />
           )
         })}
         {filtered && <button className="link" onClick={() => setParams({ ...(type && { type }), ...(get('sort') && { sort }) })}>{t('catalog.reset')}</button>}
@@ -100,9 +88,8 @@ function List({ parts }: { parts: Part[] }) {
       <section>
         <div className="list-head">
           <p role="status">{t('catalog.found', { count: found.length })}</p>
-          <select value={sort} onChange={e => set({ sort: e.target.value })} aria-label={t('catalog.sort')}>
-            {Object.entries(SORTS).map(([key, text]) => <option key={key} value={key}>{t(text)}</option>)}
-          </select>
+          <Select label={t('catalog.sort')} hideLabel value={sort} onChange={v => set({ sort: v })}
+            options={Object.entries(SORTS).map(([value, text]) => ({ value, text: t(text) }))} />
         </div>
         {found.length === 0 && <p>{t('catalog.empty')}</p>}
         <ul className="parts">

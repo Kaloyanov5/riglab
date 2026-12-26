@@ -4,6 +4,7 @@ import { api, ApiError } from '../api'
 import { useData } from '../data'
 import { useI18n } from '../i18n'
 import { requestField, specLabel, SPECS, TYPES, type Part, type PartType, type Spec } from '../parts'
+import { Select } from '../Select'
 import { Confirm, Dialog, Loading, PageHead, PartImage, Problem, useToast, WithParts } from '../ui'
 import { Pages } from './Catalog'
 
@@ -63,10 +64,8 @@ function PartsTable({ parts, onEdit }: { parts: Part[]; onEdit(part: Part): void
   return (
     <>
       <div className="admin-tools">
-        <select value={type} onChange={e => { setType(e.target.value); setPage(1) }} aria-label={t('admin.type')}>
-          <option value="">{t('common.all')}</option>
-          {TYPES.map(x => <option key={x} value={x}>{t(`types.${x}`)}</option>)}
-        </select>
+        <Select label={t('admin.type')} hideLabel value={type} onChange={v => { setType(v); setPage(1) }}
+          options={[{ value: '', text: t('common.all') }, ...TYPES.map(x => ({ value: x, text: t(`types.${x}`) }))]} />
         <input type="search" value={search} onChange={e => { setSearch(e.target.value); setPage(1) }}
           placeholder={t('admin.search')} aria-label={t('admin.search')} />
         <p role="status">{t('catalog.found', { count: found.length })}</p>
@@ -150,13 +149,8 @@ function PartForm({ part, parts, onClose }: { part?: Part; parts: Part[]; onClos
       <form className="part-form" onSubmit={save}>
         {own('name', t('admin.name'), part?.name, { required: true })}
         {own('brand', t('admin.brand'), part?.brand, { required: true })}
-        <label className="field">
-          {t('admin.type')}
-          <select value={type} required onChange={e => setType(e.target.value as PartType)}>
-            <option value="" disabled />
-            {TYPES.map(x => <option key={x} value={x}>{t(`type.${x}`)}</option>)}
-          </select>
-        </label>
+        <Select label={t('admin.type')} value={type} onChange={v => setType(v as PartType)} placeholder={t('compare.choose')}
+          options={TYPES.map(x => ({ value: x, text: t(`type.${x}`) }))} />
         {own('price', t('admin.price'), part?.price, { type: 'number', min: 0.01, step: 0.01 })}
         {own('powerConsumption', t('admin.power'), part?.powerConsumption, { type: 'number', min: 0 })}
         <div>
@@ -172,7 +166,7 @@ function PartForm({ part, parts, onClose }: { part?: Part; parts: Part[]; onClos
           {error !== undefined && <Problem error={error} />}
           <div className="row end">
             <button type="button" className="btn ghost" onClick={onClose}>{t('common.cancel')}</button>
-            <button className="btn" disabled={saving}>{t('admin.save')}</button>
+            <button className="btn" disabled={saving || !type}>{t('admin.save')}</button>
           </div>
         </div>
       </form>
@@ -183,24 +177,23 @@ function PartForm({ part, parts, onClose }: { part?: Part; parts: Part[]; onClos
 function SpecInput({ spec, type, parts, value }: { spec: Spec; type: PartType; parts: Part[]; value: unknown }) {
   const { t } = useI18n()
   const name = `spec.${spec.key}`
+  const [yesNo, setYesNo] = useState(value === undefined ? '' : String(value))
   // Suggest values already in use, so "Micro-ATX" does not also become "mATX"
   const used = useMemo(() => spec.kind !== 'text' ? []
     : [...new Set(parts.filter(p => p.type === type).map(p => p.details?.[spec.key]))].filter(v => typeof v === 'string').sort(),
   [parts, spec, type])
+  if (spec.kind === 'yesno') {
+    return (
+      <Select label={t(specLabel(spec.key))} name={name} value={yesNo} onChange={setYesNo}
+        options={[{ value: '', text: t('admin.unknown') }, { value: 'true', text: t('common.yes') }, { value: 'false', text: t('common.no') }]} />
+    )
+  }
   return (
     <label className="field">
       {t(specLabel(spec.key))}{spec.unit && ` (${spec.unit})`}
-      {spec.kind === 'yesno' ? (
-        <select name={name} defaultValue={value === undefined ? '' : String(value)}>
-          <option value="">{t('admin.unknown')}</option>
-          <option value="true">{t('common.yes')}</option>
-          <option value="false">{t('common.no')}</option>
-        </select>
-      ) : (
-        <input name={name} defaultValue={value === undefined ? '' : String(value)} required={spec.required} maxLength={255}
-          list={used.length ? `list-${spec.key}` : undefined}
-          {...(spec.kind === 'number' && { type: 'number', min: 0, step: spec.step ?? 1 })} />
-      )}
+      <input name={name} defaultValue={value === undefined ? '' : String(value)} required={spec.required} maxLength={255}
+        list={used.length ? `list-${spec.key}` : undefined}
+        {...(spec.kind === 'number' && { type: 'number', min: 0, step: spec.step ?? 1 })} />
       {used.length > 0 && <datalist id={`list-${spec.key}`}>{used.map(v => <option key={v as string} value={v as string} />)}</datalist>}
     </label>
   )

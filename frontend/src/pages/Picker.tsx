@@ -3,6 +3,7 @@ import { api, type Message } from '../api'
 import { requestAround, type Chosen, type Slot } from '../build'
 import { useI18n } from '../i18n'
 import { SPECS, type Part } from '../parts'
+import { Select } from '../Select'
 import { Dialog, PartFacts, PartImage } from '../ui'
 
 type Results = Record<number, { compatible: boolean; errors: Message[] }>
@@ -42,10 +43,8 @@ export function Picker({ slot, title, chosen, candidates, onPick, onClose }: {
       <div className="picker-tools">
         <input type="search" value={search} onChange={e => setSearch(e.target.value)} autoFocus
           placeholder={t('picker.search')} aria-label={t('picker.search')} />
-        <select value={String(cheapFirst)} onChange={e => setCheapFirst(e.target.value === 'true')} aria-label={t('picker.sort')}>
-          <option value="true">{t('picker.cheap')}</option>
-          <option value="false">{t('picker.dear')}</option>
-        </select>
+        <Select label={t('picker.sort')} hideLabel value={String(cheapFirst)} onChange={v => setCheapFirst(v === 'true')}
+          options={[{ value: 'true', text: t('picker.cheap') }, { value: 'false', text: t('picker.dear') }]} />
       </div>
       <div className="picker-list">
         {!results ? <p className="loading" role="status"><i className="spinner" />{t('picker.checking')}</p> : (

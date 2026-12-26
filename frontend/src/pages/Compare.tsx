@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { useI18n } from '../i18n'
 import { specLabel, SPECS, TYPES, type Part, type PartType } from '../parts'
+import { Select } from '../Select'
 import { PageHead, PartImage, useSpecText, WithParts } from '../ui'
 
 export function Compare() {
@@ -28,24 +29,16 @@ function Comparison({ parts }: { parts: Part[] }) {
     setParams({ type, ...(first && { a: String(first.id) }), ...(second && { b: String(second.id) }) }, { replace: true })
 
   const select = (label: string, value: Part | undefined, other: Part | undefined, onChange: (p?: Part) => void) => (
-    <label className="field">
-      {label}
-      <select value={value?.id ?? ''} onChange={e => onChange(options.find(p => p.id === Number(e.target.value)))}>
-        <option value="">{t('compare.choose')}</option>
-        {options.filter(p => p !== other).map(p => <option key={p.id} value={p.id}>{p.brand} {p.name}, {money(p.price)}</option>)}
-      </select>
-    </label>
+    <Select label={label} value={value ? String(value.id) : ''} placeholder={t('compare.choose')}
+      onChange={id => onChange(options.find(p => p.id === Number(id)))}
+      options={options.filter(p => p !== other).map(p => ({ value: String(p.id), text: `${p.brand} ${p.name}`, note: money(p.price) }))} />
   )
 
   return (
     <>
       <div className="compare-tools">
-        <label className="field">
-          {t('compare.type')}
-          <select value={type} onChange={e => setParams({ type: e.target.value as PartType }, { replace: true })}>
-            {TYPES.map(x => <option key={x} value={x}>{t(`types.${x}`)}</option>)}
-          </select>
-        </label>
+        <Select label={t('compare.type')} value={type} onChange={v => setParams({ type: v as PartType }, { replace: true })}
+          options={TYPES.map(x => ({ value: x, text: t(`types.${x}`) }))} />
         {select(t('compare.first'), a, b, p => choose(p, b))}
         {select(t('compare.second'), b, a, p => choose(a, p))}
       </div>
