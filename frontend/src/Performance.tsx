@@ -89,7 +89,7 @@ export function HowWeCalculate() {
       <summary>{t('perf.how')}</summary>
       <p>{t('perf.how1')}</p>
       <p>{t('perf.how2')}</p>
-      <p>{t('perf.how3')} <a href="https://www.notebookcheck.net/Computer-Games-on-Desktop-GPUs.1082241.0.html" rel="noreferrer">{t('perf.source')}</a></p>
+      <p>{t('perf.how3')} <a href="https://www.notebookcheck.net/Computer-Games-on-Desktop-GPUs.1082241.0.html" rel="noreferrer">{t('perf.source')}</a> · <a href="https://en.gamegpu.com/" rel="noopener">{t('perf.source2')}</a></p>
     </details>
   )
 }

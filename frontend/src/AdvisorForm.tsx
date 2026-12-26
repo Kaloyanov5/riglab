@@ -22,6 +22,9 @@ function Choice<T extends string | number>({ legend, name, value, options, onCha
   )
 }
 
+/** The list starts with the most played games; the rest are shown on request, so a phone does not scroll forever. */
+const POPULAR = 12
+
 export function AdvisorForm() {
   const { t, money } = useI18n()
   const navigate = useNavigate()
@@ -29,8 +32,15 @@ export function AdvisorForm() {
   const [budget, setBudget] = useState(String(ask.budget))
   const [wrong, setWrong] = useState(false)
   const [games, setGames] = useState<Game[]>([])
+  const [allGames, setAllGames] = useState(false)
   // Without the list the form still works, only without a choice of games
-  useEffect(() => { api<Game[]>('GET', '/games').then(setGames, () => {}) }, [])
+  useEffect(() => {
+    api<Game[]>('GET', '/games').then(list => {
+      setGames(list)
+      // A remembered game may have been removed since; it could not be unticked and the search would fail
+      setAsk(a => ({ ...a, games: a.games.filter(id => list.some(g => g.id === id)) }))
+    }, () => {})
+  }, [])
 
   const amount = Number(budget)
   const valid = Number.isInteger(amount) && amount >= MIN_BUDGET && amount <= MAX_BUDGET
@@ -77,7 +87,7 @@ export function AdvisorForm() {
         <fieldset>
           <legend>{t('advisor.games')} <span>{t('advisor.gamesHint', { max: MAX_GAMES, count: ask.games.length })}</span></legend>
           <div className="game-picks">
-            {games.map(game => {
+            {games.filter((game, i) => allGames || i < POPULAR || ask.games.includes(game.id)).map(game => {
               const on = ask.games.includes(game.id)
               return (
                 <label key={game.id}>
@@ -87,6 +97,11 @@ export function AdvisorForm() {
               )
             })}
           </div>
+          {games.length > POPULAR && (
+            <button type="button" className="link" aria-expanded={allGames} onClick={() => setAllGames(all => !all)}>
+              {t(allGames ? 'advisor.gamesLess' : 'advisor.gamesAll', { count: games.length })}
+            </button>
+          )}
         </fieldset>
       )}
 

@@ -49,8 +49,8 @@ class PerformanceEstimatorTest {
 
     @Test
     void everyGameIsCompleteAndHarderAtHigherResolutions() {
-        assertThat(games).hasSize(20);
-        assertThat(new HashSet<>(games.stream().map(Game::id).toList())).hasSize(20);
+        assertThat(games).hasSize(29);
+        assertThat(new HashSet<>(games.stream().map(Game::id).toList())).hasSize(29);
         assertThat(games).allSatisfy(g -> {
             assertThat(g.name()).isNotBlank();
             assertThat(g.quality()).isNotBlank();
@@ -65,7 +65,7 @@ class PerformanceEstimatorTest {
     private record Measured(String game, int score, Resolution resolution, double fps) {}
 
     /**
-     * Notebookcheck's results for cards of very different speed; its test processor scores 1285. The page
+     * Notebookcheck's and GameGPU's results for cards of very different speed; Notebookcheck's test processor scores 1285. The page
      * promises a typical difference of up to about 10%, so this checks the median. Single results can be
      * far off: the RTX 4070 in The Witcher 3 was measured well below cards of the same speed.
      */
@@ -83,7 +83,10 @@ class PerformanceEstimatorTest {
                 new Measured("black-myth-wukong", 8637, Resolution.FHD, 22),
                 new Measured("baldurs-gate-3", 27920, Resolution.QHD, 187),
                 new Measured("witcher-3", 17557, Resolution.UHD, 56),
-                new Measured("kingdom-come-2", 22267, Resolution.FHD, 117),
+                new Measured("red-dead-redemption-2", 17967, Resolution.UHD, 56),
+                new Measured("ea-fc-26", 17557, Resolution.QHD, 179),
+                new Measured("marvel-rivals", 19079, Resolution.QHD, 66),
+                new Measured("gta-5", 16917, Resolution.UHD, 112),
                 new Measured("starfield", 28910, Resolution.UHD, 91)
         ).map(m -> {
             Game game = games.stream().filter(g -> g.id().equals(m.game())).findFirst().orElseThrow();
