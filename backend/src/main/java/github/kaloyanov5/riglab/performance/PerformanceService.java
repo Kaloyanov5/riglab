@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -21,19 +22,21 @@ public class PerformanceService {
     private final ComponentService components;
     private final Games games;
 
+    /** @param only ids of the games to look at; null or empty for all */
     @Transactional(readOnly = true)
-    public PerformanceReport report(long cpuId, long gpuId) {
+    public PerformanceReport report(long cpuId, long gpuId, Set<String> only) {
         Component cpu = part(cpuId, ComponentType.CPU);
         Component gpu = part(gpuId, ComponentType.GPU);
         return report(cpu.getCpuDetails() == null ? null : cpu.getCpuDetails().getGamingScore(),
-                gpu.getGpuDetails() == null ? null : gpu.getGpuDetails().getPerformanceScore());
+                gpu.getGpuDetails() == null ? null : gpu.getGpuDetails().getPerformanceScore(), only);
     }
 
     /** Parts added by an admin may have no score; then there is nothing to estimate from. */
-    PerformanceReport report(Integer gamingScore, Integer performanceScore) {
+    PerformanceReport report(Integer gamingScore, Integer performanceScore, Set<String> only) {
         if (gamingScore == null || performanceScore == null) return new PerformanceReport(List.of(), Map.of());
 
-        List<GameEstimates> estimates = games.all().stream().map(game -> {
+        List<GameEstimates> estimates = games.all().stream()
+                .filter(game -> only == null || only.isEmpty() || only.contains(game.id())).map(game -> {
             Map<Resolution, Estimate> perResolution = new EnumMap<>(Resolution.class);
             for (Resolution r : Resolution.values()) {
                 perResolution.put(r, PerformanceEstimator.estimate(game, gamingScore, performanceScore, r));

@@ -18,11 +18,17 @@ import static github.kaloyanov5.riglab.dto.MessageCode.*;
 public class CompatibilityService {
 
     public void validateBuildCompatibility(Build build) {
-        List<Message> errors = checkBuildCompatibility(build);
-        validateDisplayOutput(build, errors);
+        List<Message> errors = checkCompleteBuild(build);
         if (!errors.isEmpty()) {
             throw new CompatibilityException(errors);
         }
+    }
+
+    /** Also reports what is only a problem once nothing more will be added. */
+    public List<Message> checkCompleteBuild(Build build) {
+        List<Message> errors = checkBuildCompatibility(build);
+        validateDisplayOutput(build, errors);
+        return errors;
     }
 
     public List<Message> checkBuildCompatibility(Build build) {
@@ -162,7 +168,7 @@ public class CompatibilityService {
     }
 
     /**
-     * Checked only when saving: while a build is being assembled, the GPU may simply not be chosen yet.
+     * Checked only for complete builds: while a build is being assembled, the GPU may simply not be chosen yet.
      */
     private void validateDisplayOutput(Build build, List<Message> errors) {
         if (build.getGpu() != null || build.getCpu() == null || build.getCpu().getCpuDetails() == null) return;

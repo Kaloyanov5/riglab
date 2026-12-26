@@ -40,6 +40,15 @@ public class CaptchaService {
         }
     }
 
+    /** For actions that hold no account data: if Google cannot be reached, only the rate limit protects them. */
+    public void checkIfReachable(String action, HttpServletRequest request) {
+        try {
+            check(action, request);
+        } catch (ApiException ex) {
+            if (ex.getUserMessage().code() != MessageCode.CAPTCHA_UNAVAILABLE) throw ex;
+        }
+    }
+
     /** Returns normally if the request may go on, otherwise throws the reason. */
     public void check(String action, HttpServletRequest request) {
         if (!config.enabled()) return;

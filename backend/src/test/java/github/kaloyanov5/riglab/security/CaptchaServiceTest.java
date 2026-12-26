@@ -127,6 +127,15 @@ class CaptchaServiceTest {
     }
 
     @Test
+    void theAdvisorWorksWithoutGoogleButNotWithABadToken() {
+        var request = new MockHttpServletRequest();
+        request.addHeader(CaptchaService.V3_HEADER, "unavailable");
+        assertThatThrownBy(() -> service.checkIfReachable("generate", request)).isInstanceOf(ApiException.class);
+        google.down = true;
+        assertThatCode(() -> service.checkIfReachable("generate", request)).doesNotThrowAnyException();
+    }
+
+    @Test
     void whenOffNothingIsChecked() {
         var off = new CaptchaService(config(false, ""), google);
         assertThatCode(() -> off.check("login", new MockHttpServletRequest())).doesNotThrowAnyException();

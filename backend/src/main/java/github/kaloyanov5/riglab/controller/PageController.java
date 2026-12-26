@@ -16,7 +16,7 @@ public class PageController {
     private final CaptchaProperties captcha;
 
     @GetMapping({"/", "/configurator", "/catalog", "/catalog/{id}", "/compare", "/login", "/builds", "/admin",
-            "/privacy", "/credits"})
+            "/privacy", "/credits", "/results"})
     public String app() {
         return "forward:/index.html";
     }
