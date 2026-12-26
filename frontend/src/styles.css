@@ -5,7 +5,7 @@
   --round: 10px;
 }
 * { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.5 'Golos Text Variable', system-ui, sans-serif; overflow-x: clip; }
+body { margin: 0; -webkit-tap-highlight-color: transparent; background: #fff; color: var(--ink); font: 16px/1.5 'Golos Text Variable', system-ui, sans-serif; overflow-x: clip; }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }
 h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
@@ -130,6 +130,21 @@ footer a { padding-block: 10px; }
 .bar i { display: block; height: 100%; border-radius: 2px; background: var(--indigo); }
 .bar i.over { background: var(--bad); }
 .check .ok { color: var(--ok); font-weight: 600; }
+
+/* Estimated FPS */
+.perf { margin-top: clamp(32px, 4vw, 56px); }
+.perf-head { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.segments { display: flex; border: 1.5px solid var(--field); border-radius: var(--round); overflow: hidden; }
+.segments button { min-height: 44px; padding: 0 18px; border: 0; background: #fff; font-weight: 600; }
+.segments button + button { border-left: 1.5px solid var(--field); }
+.segments button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.segments button:focus-visible { outline-offset: -4px; }
+.segments button[aria-pressed=true]:focus-visible { outline-color: #fff; }
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); column-gap: 40px; margin: 18px 0 8px; border-top: 2px solid var(--ink); }
+.games li { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 64px; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.games .fps { flex: none; text-align: right; font-size: 14px; color: var(--muted); }
+.games .fps b { font-size: 21px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.perf details p { max-width: 68ch; padding: 0 8px 10px; }
 
 /* Dialogs */
 dialog { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 14px; color: inherit; }

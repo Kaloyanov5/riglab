@@ -6,6 +6,7 @@ import { buildRequest, powerDraw, REQUIRED, SLOTS, totalPrice, typeOf, useBuild,
 import { useData } from '../data'
 import { useI18n } from '../i18n'
 import { SPECS, type Part } from '../parts'
+import { Performance } from '../Performance'
 import { Confirm, PageHead, PartFacts, PartImage, Problem, useToast, WithParts } from '../ui'
 import { Picker } from './Picker'
 
@@ -40,6 +41,7 @@ function Builder({ parts }: { parts: Part[] }) {
 
   return (
     <div className="builder">
+      <div>
       <ul className="slots">
         {visible.map(slot => {
           const part = chosen[slot]
@@ -74,6 +76,8 @@ function Builder({ parts }: { parts: Part[] }) {
           )
         })}
       </ul>
+      <Performance cpu={chosen.cpu} gpu={chosen.gpu} />
+      </div>
 
       <Summary build={build} label={label} />
 

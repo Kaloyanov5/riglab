@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react'
+import { api } from './api'
+import { useI18n } from './i18n'
+import type { Part } from './parts'
+import { Loading, Problem } from './ui'
+
+type Resolution = 'FHD' | 'QHD' | 'UHD'
+type Limit = 'CPU' | 'GPU' | 'BALANCED'
+interface Report {
+  games: { id: string; name: string; quality: string; estimates: Record<Resolution, { fps: number; limitedBy: Limit }> }[]
+  overall: Record<Resolution, Limit>
+}
+
+const RESOLUTIONS: [Resolution, string][] = [['FHD', '1080p'], ['QHD', '1440p'], ['UHD', '4K']]
+/** Rounded, so an estimate does not look like a measurement. */
+const rounded = (fps: number) => fps < 60 ? fps : Math.round(fps / 5) * 5
+
+export function Performance({ cpu, gpu }: { cpu?: Part; gpu?: Part }) {
+  const { t } = useI18n()
+  const [resolution, setResolution] = useState<Resolution>('FHD')
+  const [report, setReport] = useState<Report>()
+  const [error, setError] = useState<unknown>()
+  const [attempt, setAttempt] = useState(0)
+  const ids = cpu && gpu ? `cpuId=${cpu.id}&gpuId=${gpu.id}` : null
+
+  useEffect(() => {
+    setReport(undefined)
+    setError(undefined)
+    if (!ids) return
+    let current = true
+    api<Report>('GET', `/performance?${ids}`)
+      .then(r => { if (current) setReport(r) }, e => { if (current) setError(e) })
+    return () => { current = false }
+  }, [ids, attempt])
+
+  const ready = report && report.games.length > 0
+  return (
+    <section className="perf" aria-labelledby="perf-title">
+      <div className="perf-head">
+        <h2 id="perf-title">{t('perf.title')}</h2>
+        {ready && (
+          <div className="segments" role="group" aria-label={t('perf.resolution')}>
+            {RESOLUTIONS.map(([key, name]) => (
+              <button key={key} aria-pressed={resolution === key} onClick={() => setResolution(key)}>{name}</button>
+            ))}
+          </div>
+        )}
+      </div>
+      {!ids ? <p className="hint">{t('perf.pick')}</p>
+        : error !== undefined ? <Problem error={error} retry={() => setAttempt(n => n + 1)} />
+        : !report ? <Loading />
+        : !ready && <p className="hint">{t('perf.none')}</p>}
+      {ready && (
+        <>
+          <p aria-live="polite">{t(`perf.overall.${report.overall[resolution]}`)}</p>
+          <ul className="games">
+            {report.games.map(game => {
+              const { fps, limitedBy } = game.estimates[resolution]
+              return (
+                <li key={game.id}>
+                  <div><b>{game.name}</b><span className="facts">{t('perf.quality', { quality: game.quality })}</span></div>
+                  <div className="fps">
+                    <b>{t('perf.approx', { fps: rounded(fps) })}</b> FPS
+                    {/* The graphics card being the limit is normal, so only the unusual case is marked */}
+                    {limitedBy === 'CPU' && <div>{t('perf.CPU')}</div>}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+          <details>
+            <summary>{t('perf.how')}</summary>
+            <p>{t('perf.how1')}</p>
+            <p>{t('perf.how2')}</p>
+            <p>{t('perf.how3')} <a href="https://www.notebookcheck.net/Computer-Games-on-Desktop-GPUs.1082241.0.html" rel="noreferrer">{t('perf.source')}</a></p>
+          </details>
+        </>
+      )}
+    </section>
+  )
+}
