@@ -18,9 +18,10 @@ function useLanguage() {
     document.documentElement.lang = lang
   }, [lang])
 
-  /** A text by key, with {name} replaced by the values. */
+  /** A text by key, with {name} replaced by the values. Numbers stay on one line with their units. */
   const t = useCallback((key: Key, values: Values = {}) =>
-    texts[lang][key].replace(/\{(\w+)}/g, (_, name) => String(values[name] ?? '')), [lang])
+    texts[lang][key].replace(/\{(\w+)}/g, (_, name) => String(values[name] ?? ''))
+      .replace(/(\d) (?=(GB|TB|W|mm|FPS)(?![\wа-я]))/g, '$1\u00a0'), [lang])
 
   return useMemo(() => {
     const has = (key: string): key is Key => key in texts[lang]
@@ -30,14 +31,18 @@ function useLanguage() {
         }).format(amount)
     const message = (m: Message) => {
       const key = `msg.${m.code}`
-      return t(has(key) ? key : 'msg.SERVER_ERROR', m.params)
+      // An amount of money needs the format of the chosen language
+      const saved = m.params?.saved
+      return t(has(key) ? key : 'msg.SERVER_ERROR', typeof saved === 'number' ? { ...m.params, saved: money(saved) } : m.params)
     }
     /** What to show for a failed request: the problem, or each compatibility problem on its own. */
     const problems = (error: unknown): string[] => {
       if (!(error instanceof ApiError)) return [t('msg.SERVER_ERROR')]
       return error.errors.length ? error.errors.map(message) : [message(error)]
     }
-    return { lang, setLang, t, has, money, message, problems }
+    /** "A, B and C" */
+    const list = (items: string[]) => new Intl.ListFormat(lang).format(items)
+    return { lang, setLang, t, has, money, list, message, problems }
   }, [lang, t])
 }
 

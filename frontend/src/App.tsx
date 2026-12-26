@@ -12,6 +12,7 @@ import { Credits, NotFound, Privacy } from './pages/Info'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 import { PartPage } from './pages/PartPage'
+import { Results } from './pages/Results'
 import { useToast } from './ui'
 
 export function App() {
@@ -25,6 +26,7 @@ export function App() {
       <Routes>
         {/* Keep this list the same as in PageController.java */}
         <Route path="/" element={<Home />} />
+        <Route path="/results" element={<Results />} />
         <Route path="/configurator" element={<Configurator />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/catalog/:id" element={<PartPage />} />

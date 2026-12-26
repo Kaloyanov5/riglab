@@ -6,6 +6,7 @@ PC Configuration Web Platform - Уеб платформа за конфигур�
 
 RigLab е уеб приложение, което позволява на потребителите да:
 - Разглеждат каталог от PC хардуерни компоненти (CPU, GPU, RAM, Motherboard, PSU, Case, Storage, Cooler)
+- Получават **до три готови конфигурации** според бюджет, употреба и любими игри, с очаквани FPS и причина за всеки избор
 - Конфигурират PC с интерактивен конфигуратор и **жива проверка за съвместимост** (CPU/MB сокет, RAM тип и капацитет, M.2 слотове, PSU мощност, габарити на корпуса, **TDP на охладителя спрямо CPU**)
 - Регистрират потребителски акаунт и **запазват билдове към своя профил**
 - Сравняват компоненти от една категория един до друг
@@ -62,6 +63,7 @@ RigLab е уеб приложение, което позволява на пот
 
 4. Отворете в браузъра:
    - Приложение: http://localhost:8080
+   - Препоръки по бюджет: формата на началната страница, резултатите са на http://localhost:8080/results
    - Конфигуратор: http://localhost:8080/configurator
    - Каталог: http://localhost:8080/catalog
    - Сравнение: http://localhost:8080/compare
@@ -150,6 +152,14 @@ docker push kaloyanov5/riglab:latest
 | `POST` | `/api/auth/logout` | Изход |
 | `GET`  | `/api/auth/me` | Текущ потребител |
 
+## 💡 Препоръки по бюджет
+
+- `POST /api/recommendations` - бюджет, употреба (`GAMING`, `STREAMING`, `EDITING`, `OFFICE`), резолюция, до 5 игри и целеви FPS. Връща най-изгодната, балансираната и най-бързата конфигурация или минималната нужна сума.
+- `GET /api/recommendations/examples` - готовите примери за началната страница.
+- `GET /api/games` - игрите, за които има данни.
+
+Всички правила и числа, по които се избират частите, са в `backend/src/main/java/github/kaloyanov5/riglab/recommendation/BuildRules.java`.
+
 ## 🧩 Конфигуратор и съвместимост
 
 - `POST /api/builds` - запазва билд към профила (изисква вход; името на билд е уникално в рамките на потребителя).
@@ -170,6 +180,7 @@ backend/                 # Сървър (Java, Spring Boot, Maven)
     │   ├── entity/          # User, Role, Build, Component + component_details/
     │   ├── exception/       # GlobalExceptionHandler
     │   ├── performance/     # Очаквани FPS
+    │   ├── recommendation/  # Препоръки по бюджет
     │   ├── repository/      # JPA repositories
     │   ├── security/        # Ограничение на заявките, reCAPTCHA
     │   └── service/         # Потребители, билдове, компоненти, съвместимост
