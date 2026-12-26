@@ -19,7 +19,7 @@ class TranslationsTest {
 
     private static Map<?, ?> read(String language) {
         return JsonMapper.builder().build()
-                .readValue(Path.of("frontend/src/i18n/" + language + ".json").toFile(), Map.class);
+                .readValue(Path.of("../frontend/src/i18n/" + language + ".json").toFile(), Map.class);
     }
 
     @Test

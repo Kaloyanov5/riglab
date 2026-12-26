@@ -1,5 +1,5 @@
 # Build output
-target/
+backend/target/
 frontend/node_modules/
 frontend/dist/
 
@@ -10,18 +10,18 @@ frontend/dist/
 # IDE / tooling
 .idea/
 .vscode/
-.mvn/
-mvnw
-mvnw.cmd
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
 *.iml
 
 # Docs & local files (not needed inside the image)
 docs/
 *.pdf
-*.md
+**/*.md
 
 # Tests are skipped during the image build
-src/test/
+backend/src/test/
 
 # Local environment
 .env

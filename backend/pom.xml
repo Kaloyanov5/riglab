@@ -96,7 +96,7 @@
 			</resource>
 			<!-- The React app, built with "npm run build" in frontend/ -->
 			<resource>
-				<directory>frontend/dist</directory>
+				<directory>../frontend/dist</directory>
 				<targetPath>static</targetPath>
 			</resource>
 		</resources>

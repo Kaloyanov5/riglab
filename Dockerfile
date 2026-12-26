@@ -4,7 +4,7 @@
 # Stage 1 — build the UI   #
 ############################
 FROM node:24-alpine AS frontend
-WORKDIR /app
+WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
@@ -14,15 +14,15 @@ RUN npm run build
 # Stage 2 — build the jar  #
 ############################
 FROM maven:3.9-eclipse-temurin-23 AS build
-WORKDIR /app
+WORKDIR /app/backend
 
 # Resolve dependencies first so this layer is cached unless pom.xml changes
-COPY pom.xml .
+COPY backend/pom.xml .
 RUN mvn -B -q dependency:go-offline
 
 # Compile and package the Spring Boot fat-jar (tests skipped in image build)
-COPY src ./src
-COPY --from=frontend /app/dist ./frontend/dist
+COPY backend/src ./src
+COPY --from=frontend /app/frontend/dist ../frontend/dist
 RUN mvn -B -q clean package -DskipTests
 
 ############################
@@ -36,7 +36,7 @@ RUN addgroup -S spring && adduser -S spring -G spring
 USER spring:spring
 
 # Copy only the packaged application from the build stage
-COPY --from=build /app/target/riglab-*.jar app.jar
+COPY --from=build /app/backend/target/riglab-*.jar app.jar
 
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
