@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: RigLab
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/riglab_db?createDatabaseIfNotExist=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    csrf:
+      enabled: true
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+logging:
+  level:
+    github.kaloyanov5.riglab: INFO
+
+app:
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:admin123}
+  captcha:
+    # Google reCAPTCHA on login, registration and the advisor. Turn off only for tests and offline demos.
+    enabled: ${CAPTCHA_ENABLED:true}
+    v3-site-key: ${RECAPTCHA_V3_SITE_KEY:}
+    v3-secret-key: ${RECAPTCHA_V3_SECRET_KEY:}
+    v2-site-key: ${RECAPTCHA_V2_SITE_KEY:}
+    v2-secret-key: ${RECAPTCHA_V2_SECRET_KEY:}
+    threshold: ${RECAPTCHA_THRESHOLD:0.5}
+    hostnames: ${RECAPTCHA_HOSTNAMES:localhost}
+  # Calls allowed per address
+  rate-limit:
+    login: { max: 10, per: 1m }
+    register: { max: 5, per: 10m }
+    check: { max: 120, per: 1m }
+    generate: { max: 20, per: 1m }

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api, ApiError } from '../api'
-import { captchaHeaders, prepareCaptcha, showCheckbox } from '../captcha'
+import { prepareCaptcha } from '../captcha'
 import { useData, type User } from '../data'
 import { useI18n } from '../i18n'
 import { PageHead, Problem } from '../ui'
+import { useCaptcha } from '../useCaptcha'
 
 /** Only addresses inside this site, so a crafted link cannot send people elsewhere after login. */
 const safePath = (path: string | null) => path && /^\/(?![/\\])/.test(path) ? path : '/'
@@ -21,45 +22,31 @@ export function Login() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>()
-  const [robot, setRobot] = useState(false)
   const [captchaOn, setCaptchaOn] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
   const action = registering ? 'register' : 'login'
+  const captcha = useCaptcha(action)
 
   useEffect(() => {
     prepareCaptcha(lang).then(setCaptchaOn, setError)
     // Google's script takes its language once, when it loads
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  useEffect(() => { setError(undefined); setRobot(false) }, [registering])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { setError(undefined); setBusy(false); captcha.cancel() }, [registering])
 
-  async function submit(checkboxToken?: string) {
+  async function submit() {
     setBusy(true)
     setError(undefined)
-    setRobot(false)
     try {
-      const headers: Record<string, string> = checkboxToken ? { 'X-Captcha-V2': checkboxToken } : await captchaHeaders(action, lang)
-      setUser(await api<User>('POST', `/auth/${action}`, { username: username.trim(), password }, headers))
+      setUser(await captcha.send(headers =>
+        api<User>('POST', `/auth/${action}`, { username: username.trim(), password }, headers)))
       navigate(next, { replace: true })
     } catch (e) {
-      if (e instanceof ApiError && e.code === 'CAPTCHA_V2_REQUIRED') setRobot(true)
-      else setError(e)
+      setError(e)
     } finally {
       setBusy(false)
     }
   }
-  const latestSubmit = useRef(submit)
-  latestSubmit.current = submit
-
-  useEffect(() => {
-    if (!robot || !box.current) return
-    // A checkbox can be drawn only once per element, so each request gets a new one
-    const element = document.createElement('div')
-    box.current.replaceChildren(element)
-    showCheckbox(element, lang, token => void latestSubmit.current(token), () => setError(new ApiError(0, 'CAPTCHA_BLOCKED')))
-      .catch(setError)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [robot])
 
   const fields = error instanceof ApiError ? error.fields : {}
   const fieldError = (name: string) => fields[name] && <span className="field-error" id={`${name}-error`}>{message(fields[name])}</span>
@@ -89,10 +76,9 @@ export function Login() {
               {registering && <small id="password-hint">{t('login.passwordHint')}</small>}
             </label>
             {error !== undefined && Object.keys(fields).length === 0 && <Problem error={error} />}
-            {robot && <p role="status">{t('login.robot')}</p>}
-            <div ref={box} hidden={!robot} />
-            <button className="btn" disabled={busy || robot}>
-              {t(busy ? 'login.wait' : registering ? 'login.registerSubmit' : 'login.submit')}
+            {captcha.widget}
+            <button className="btn" disabled={busy}>
+              {t(busy && !captcha.asking ? 'login.wait' : registering ? 'login.registerSubmit' : 'login.submit')}
             </button>
             <Link className="link" to={`/login?${other}`} replace>{t(registering ? 'login.toLogin' : 'login.toRegister')}</Link>
             {captchaOn && <small>{t('login.protected')} <Link to="/privacy">{t('footer.privacy')}</Link></small>}

@@ -23,6 +23,33 @@ function readStored(): Stored {
   }
 }
 
+/** Part ids the way the API takes and returns them. */
+export interface BuildIds {
+  cpuId: number | null; gpuId: number | null; motherboardId: number | null; psuId: number | null; caseId: number | null
+  ramIds: number[] | null; storageIds: number[] | null; coolerIds: number[] | null
+}
+
+/** The same ids by place in the configurator. */
+export function slotsOf(ids: BuildIds): Stored['ids'] {
+  const all: Partial<Record<Slot, number | null | undefined>> = {
+    cpu: ids.cpuId, motherboard: ids.motherboardId, gpu: ids.gpuId, psu: ids.psuId, case: ids.caseId, cooler: ids.coolerIds?.[0],
+  }
+  ids.ramIds?.forEach((id, i) => { all[`ram-${i}` as Slot] = id })
+  ids.storageIds?.forEach((id, i) => { all[`storage-${i}` as Slot] = id })
+  return Object.fromEntries(Object.entries(all).filter(([, id]) => id != null)) as Stored['ids']
+}
+
+/** Puts a ready build into the configurator. */
+export const storeBuild = (ids: BuildIds, name: string) =>
+  localStorage.setItem(STORAGE, JSON.stringify({ ids: slotsOf(ids), name }))
+
+/** Whether the configurator holds parts, other than exactly one of the given builds. */
+export function hasStoredBuild(except: BuildIds[]) {
+  const key = (ids: Stored['ids']) => SLOTS.map(slot => ids[slot] ?? '').join()
+  const current = key(readStored().ids)
+  return current !== key({}) && !except.some(ids => key(slotsOf(ids)) === current)
+}
+
 /** The build being put together. It survives a reload, a login and a language change. */
 export function useBuild(parts: Part[]) {
   const [stored, setStored] = useState(readStored)

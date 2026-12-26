@@ -1,27 +1,31 @@
 import { useEffect, useState } from 'react'
+import { lastAsk, playsGames, RESOLUTIONS } from './advisor'
 import { api } from './api'
 import { useI18n } from './i18n'
 import type { Part } from './parts'
 import { Loading, Problem } from './ui'
 
-type Resolution = 'FHD' | 'QHD' | 'UHD'
-type Limit = 'CPU' | 'GPU' | 'BALANCED'
+export type Resolution = 'FHD' | 'QHD' | 'UHD'
+export type Limit = 'CPU' | 'GPU' | 'BALANCED'
 interface Report {
   games: { id: string; name: string; quality: string; estimates: Record<Resolution, { fps: number; limitedBy: Limit }> }[]
   overall: Record<Resolution, Limit>
 }
 
-const RESOLUTIONS: [Resolution, string][] = [['FHD', '1080p'], ['QHD', '1440p'], ['UHD', '4K']]
 /** Rounded, so an estimate does not look like a measurement. */
-const rounded = (fps: number) => fps < 60 ? fps : Math.round(fps / 5) * 5
+export const rounded = (fps: number) => fps < 60 ? fps : Math.round(fps / 5) * 5
 
 export function Performance({ cpu, gpu }: { cpu?: Part; gpu?: Part }) {
   const { t } = useI18n()
-  const [resolution, setResolution] = useState<Resolution>('FHD')
+  // The games and resolution chosen in the advisor carry over
+  const [ask] = useState(lastAsk)
+  const picks = playsGames(ask.use) ? ask.games : []
+  const [resolution, setResolution] = useState<Resolution>(ask.resolution)
+  const [onlyPicks, setOnlyPicks] = useState(picks.length > 0)
   const [report, setReport] = useState<Report>()
   const [error, setError] = useState<unknown>()
   const [attempt, setAttempt] = useState(0)
-  const ids = cpu && gpu ? `cpuId=${cpu.id}&gpuId=${gpu.id}` : null
+  const ids = cpu && gpu ? `cpuId=${cpu.id}&gpuId=${gpu.id}${onlyPicks ? `&games=${picks.map(encodeURIComponent).join()}` : ''}` : null
 
   useEffect(() => {
     setReport(undefined)
@@ -68,14 +72,24 @@ export function Performance({ cpu, gpu }: { cpu?: Part; gpu?: Part }) {
               )
             })}
           </ul>
-          <details>
-            <summary>{t('perf.how')}</summary>
-            <p>{t('perf.how1')}</p>
-            <p>{t('perf.how2')}</p>
-            <p>{t('perf.how3')} <a href="https://www.notebookcheck.net/Computer-Games-on-Desktop-GPUs.1082241.0.html" rel="noreferrer">{t('perf.source')}</a></p>
-          </details>
+          {picks.length > 0 && (
+            <button className="link" onClick={() => setOnlyPicks(only => !only)}>{t(onlyPicks ? 'perf.all' : 'perf.picks')}</button>
+          )}
+          <HowWeCalculate />
         </>
       )}
     </section>
+  )
+}
+
+export function HowWeCalculate() {
+  const { t } = useI18n()
+  return (
+    <details>
+      <summary>{t('perf.how')}</summary>
+      <p>{t('perf.how1')}</p>
+      <p>{t('perf.how2')}</p>
+      <p>{t('perf.how3')} <a href="https://www.notebookcheck.net/Computer-Games-on-Desktop-GPUs.1082241.0.html" rel="noreferrer">{t('perf.source')}</a></p>
+    </details>
   )
 }

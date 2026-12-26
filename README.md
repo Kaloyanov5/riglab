@@ -6,6 +6,7 @@ PC Configuration Web Platform - Уеб платформа за конфигур�
 
 RigLab е уеб приложение, което позволява на потребителите да:
 - Разглеждат каталог от PC хардуерни компоненти (CPU, GPU, RAM, Motherboard, PSU, Case, Storage, Cooler)
+- Получават **до три готови конфигурации** според бюджет, употреба и любими игри, с очаквани FPS и причина за всеки избор
 - Конфигурират PC с интерактивен конфигуратор и **жива проверка за съвместимост** (CPU/MB сокет, RAM тип и капацитет, M.2 слотове, PSU мощност, габарити на корпуса, **TDP на охладителя спрямо CPU**)
 - Регистрират потребителски акаунт и **запазват билдове към своя профил**
 - Сравняват компоненти от една категория един до друг
@@ -40,7 +41,7 @@ RigLab е уеб приложение, което позволява на пот
    cd riglab
    ```
 
-2. Конфигурирайте базата данни в `src/main/resources/application.yaml` или чрез environment variables:
+2. Конфигурирайте базата данни в `backend/src/main/resources/application.yaml` или чрез environment variables:
    ```
    DB_USERNAME=root
    DB_PASSWORD=your_password
@@ -48,20 +49,21 @@ RigLab е уеб приложение, което позволява на пот
    ADMIN_PASSWORD=change_me
    CAPTCHA_ENABLED=false
    ```
-   При първоначално стартиране се създава администраторски акаунт от тези променливи и автоматично се зарежда seed-ът от компоненти (`src/main/resources/seed/catalog.sql`).
+   При първоначално стартиране се създава администраторски акаунт от тези променливи и автоматично се зарежда seed-ът от компоненти (`backend/src/main/resources/seed/catalog.sql`).
 
    Входът и регистрацията са защитени с Google reCAPTCHA. С `CAPTCHA_ENABLED=true` (по подразбиране) са нужни две двойки ключове, описани в `.env.example`; без тях приложението не стартира.
 
 3. Изградете потребителския интерфейс и стартирайте приложението:
    ```bash
-   cd frontend && npm ci && npm run build && cd ..
-   ./mvnw spring-boot:run
+   cd frontend && npm ci && npm run build
+   cd ../backend && ./mvnw spring-boot:run
    ```
 
    При работа по интерфейса: `npm run dev` в `frontend/` го отваря на http://localhost:5173 и препраща заявките към приложението на порт 8080.
 
 4. Отворете в браузъра:
    - Приложение: http://localhost:8080
+   - Препоръки по бюджет: формата на началната страница, резултатите са на http://localhost:8080/results
    - Конфигуратор: http://localhost:8080/configurator
    - Каталог: http://localhost:8080/catalog
    - Сравнение: http://localhost:8080/compare
@@ -101,7 +103,7 @@ docker compose down -v     # + изтрива тома с данните на б
 |---|---|
 | `Dockerfile` | Multi-stage build: Node изгражда интерфейса, Maven + JDK 23 компилира fat-jar заедно с него, който се копира в лек Temurin 23 JRE образ (стартиран като non-root потребител). |
 | `compose.yml` | Дефинира и свързва двете услуги — `app` и `db` — заедно с обща мрежа и том за данните. |
-| `.dockerignore` | Изключва `target/`, `.git`, документи и др. от build контекста за по-малък и бърз build. |
+| `.dockerignore` | Изключва `backend/target/`, `.git`, документи и др. от build контекста за по-малък и бърз build. |
 | `.env.example` | Примерни environment променливи (копира се като `.env`). |
 
 ### Услуги (компоненти)
@@ -150,35 +152,50 @@ docker push kaloyanov5/riglab:latest
 | `POST` | `/api/auth/logout` | Изход |
 | `GET`  | `/api/auth/me` | Текущ потребител |
 
+## 💡 Препоръки по бюджет
+
+- `POST /api/recommendations` - бюджет, употреба (`GAMING`, `STREAMING`, `EDITING`, `OFFICE`), резолюция, до 5 игри и целеви FPS. Връща най-изгодната, балансираната и най-бързата конфигурация или минималната нужна сума.
+- `GET /api/recommendations/examples` - готовите примери за началната страница.
+- `GET /api/games` - игрите, за които има данни.
+
+Всички правила и числа, по които се избират частите, са в `backend/src/main/java/github/kaloyanov5/riglab/recommendation/BuildRules.java`.
+
 ## 🧩 Конфигуратор и съвместимост
 
 - `POST /api/builds` - запазва билд към профила (изисква вход; името на билд е уникално в рамките на потребителя).
 - `GET /api/builds/me` - връща билдовете на текущия потребител.
-- `GET /api/performance?cpuId=&gpuId=` - очаквани FPS в 20 игри за 1080p, 1440p и 4K. Числата и източниците им са в `src/main/resources/performance/games.json`.
+- `GET /api/performance?cpuId=&gpuId=` - очаквани FPS в 20 игри за 1080p, 1440p и 4K. Числата и източниците им са в `backend/src/main/resources/performance/games.json`.
 - `POST /api/builds/check-compatibility/batch` - батчова проверка: изпраща текущия билд и списък от кандидат-компоненти за конкретен слот, връща съвместимост и предупреждения наведнъж (използва се при избор на част в конфигуратора, за да се избегнат N HTTP заявки).
 
 ## 📁 Структура на проекта
 
 ```
-src/main/java/github/kaloyanov5/riglab/
-├── config/          # SecurityConfig, OpenAPI, admin bootstrap
-├── controller/      # AuthController, BuildController, ComponentController, UserController, PageController
-├── dto/             # Request/Response DTOs (Auth, Build, Compatibility, ...)
-├── entity/          # User, Role, Build, Component + component_details/
-├── exception/       # GlobalExceptionHandler
-├── performance/     # Очаквани FPS
-├── repository/      # JPA repositories
-├── security/        # Ограничение на заявките, reCAPTCHA
-└── service/         # UserService, BuildService, ComponentService, CompatibilityService, CustomUserDetailsService
-
-src/main/resources/
-├── application.yaml # DB и init настройки
-├── seed/catalog.sql  # Каталог с компоненти, зарежда се само при празна база
-└── static/images/   # Илюстрации и снимки на частите
-
-frontend/            # Потребителски интерфейс (React + TypeScript)
+backend/                 # Сървър (Java, Spring Boot, Maven)
+├── pom.xml
 └── src/
-    ├── i18n/        # Текстове на български и английски
-    └── pages/       # Страниците на сайта
+    ├── main/java/github/kaloyanov5/riglab/
+    │   ├── config/          # SecurityConfig, OpenAPI, зареждане на каталога
+    │   ├── controller/      # REST API и адресите на страниците
+    │   ├── dto/             # Заявки и отговори, кодове на съобщенията
+    │   ├── entity/          # User, Role, Build, Component + component_details/
+    │   ├── exception/       # GlobalExceptionHandler
+    │   ├── performance/     # Очаквани FPS
+    │   ├── recommendation/  # Препоръки по бюджет
+    │   ├── repository/      # JPA repositories
+    │   ├── security/        # Ограничение на заявките, reCAPTCHA
+    │   └── service/         # Потребители, билдове, компоненти, съвместимост
+    ├── main/resources/
+    │   ├── application.yaml     # DB и init настройки
+    │   ├── performance/         # Данни за игрите
+    │   ├── seed/catalog.sql     # Каталог с компоненти, зарежда се само при празна база
+    │   └── static/images/       # Илюстрации и снимки на частите
+    └── test/                # Автоматични тестове
+
+frontend/                # Потребителски интерфейс (React, TypeScript, Vite)
+└── src/
+    ├── i18n/                # Текстове на български и английски
+    └── pages/               # Страниците на сайта
+
+Dockerfile, compose.yml  # Изграждат двете части в един образ и го пускат с базата
 ```
 
