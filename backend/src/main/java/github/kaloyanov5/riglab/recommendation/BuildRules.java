@@ -61,6 +61,12 @@ public final class BuildRules {
     static final int ENTRY_BOARD_MAX_WATTS = 65;
     static final List<String> ENTRY_CHIPSETS = List.of("A520", "A620", "H610", "H810");
 
+    /**
+     * Graphics cards of these makers stay in the catalog but are not recommended. This is a choice, not a
+     * measurement: Intel's are newer to the market, and their drivers have a shorter record than the others'.
+     */
+    static final List<String> NOT_RECOMMENDED_GPU_BRANDS = List.of("Intel");
+
     /** With a cheaper processor than this share of the card's price, the card would soon outlive it. */
     static final double MIN_CPU_TO_GPU_PRICE = 0.12;
 

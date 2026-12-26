@@ -101,7 +101,7 @@
   "results.buildName": "{kind}, up to {budget}",
   "results.note": "FPS is an estimate, not a measured result. The line across each bar is the target of {target} FPS, and the orange bars reach it.",
   "results.how": "How we choose the builds",
-  "results.how1": "We put together one PC for every pair of processor and graphics card, as cheaply as possible but with parts that match the pair. We drop those that are incompatible or over budget.",
+  "results.how1": "We put together one PC for every pair of processor and graphics card, as cheaply as possible but with parts that match the pair. We drop those that are incompatible or over budget. Intel Arc graphics cards are in the catalog, but we do not suggest them, because they are newer to the market and their drivers are less proven.",
   "results.how2": "We score each PC by how fast a processor and graphics card the chosen use needs. The weaker of the two counts for more.",
   "results.how2games": "We score each PC by how close it gets to the target in every game. The slowest game counts twice, and FPS above the target earn nothing.",
   "results.how3": "\"Fastest\" has the highest score. \"Best value\" is the cheapest with at least 80% of it. \"Balanced\" first sets money aside for more memory, a larger drive and a stronger power supply. When scores are nearly equal, the cheaper one wins.",

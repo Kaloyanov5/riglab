@@ -88,7 +88,7 @@ class SuggesterTest {
             Build after = builds.buildFromRequest(s.parts());
             assertThat(s.fitsAfter()).as(s.toString()).isEqualTo(compatibility.checkCompleteBuild(after).isEmpty());
             assertThat(s.priceChange()).as(s.toString()).isCloseTo(price(after) - price(before), offset(0.005));
-            assertThat(s.changes()).hasSizeBetween(1, 2);
+            assertThat(s.changes()).hasSizeBetween(1, 2).noneMatch(c -> c.to().startsWith("Arc"));
             if (broken) {
                 assertThat(s.solves()).isNotEmpty();
             } else {

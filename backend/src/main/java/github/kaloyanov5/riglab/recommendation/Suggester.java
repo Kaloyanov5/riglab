@@ -89,7 +89,7 @@ class Suggester {
 
     Suggester(List<Component> catalog, CompatibilityService compatibility) {
         this.compatibility = compatibility;
-        this.parts = catalog.stream().filter(BuildGenerator::wellKnown)
+        this.parts = catalog.stream().filter(BuildGenerator::recommendable)
                 .sorted(Comparator.comparingInt(Candidate::price)).collect(Collectors.groupingBy(Component::getType));
     }
 

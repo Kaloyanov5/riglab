@@ -4,9 +4,11 @@
 --   RAM, SSD, HDD, GPU: https://www.3dcenter.org/artikel/speicherkrise-preisindex-dezember-2026
 --     RAM and storage use the price of the matching product class (e.g. "16GB DDR5/5600").
 --   CPU: https://www.elitegear.io/hardware/cpu-preisentwicklung/ (24.12.2026)
+--   Older NVIDIA cards (ids 12, 13, 141, 160 to 167): lowest offer on https://dropreference.com, 26.12.2026.
+--     They are no longer made, and the last ones in shops often cost more than the newer cards.
 --   ESTIMATED prices, not looked up. Part ids:
 --     2, 3, 5, 6, 100, 101, 102, 103, 104, 105, 106, 108, 109, 113, 115, 116, 117, 118, 119, 120,
---     10, 11, 12, 13, 14, 15, 140, 141, 150, 151, 152, 20, 21, 22, 23, 24, 25, 170, 171, 172, 173,
+--     10, 11, 14, 15, 140, 150, 151, 152, 20, 21, 22, 23, 24, 25, 170, 171, 172, 173,
 --     174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 33, 35, 193, 194, 40,
 --     41, 42, 43, 44, 45, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 50,
 --     51, 52, 53, 54, 55, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244,
@@ -97,12 +99,12 @@ INSERT INTO cpu_details (component_id, socket, cores, threads, base_clock, boost
 INSERT INTO components (id, name, brand, type, price, power_consumption, image_url) VALUES
   (10, 'RTX 4090', 'NVIDIA', 'GPU', 2600.00, 450, NULL),
   (11, 'RTX 4080 SUPER', 'NVIDIA', 'GPU', 1550.00, 320, NULL),
-  (12, 'RTX 4070', 'NVIDIA', 'GPU', 760.00, 200, '/images/components/rtx-4070.jpg'),
-  (13, 'RTX 4060', 'NVIDIA', 'GPU', 440.00, 115, NULL),
+  (12, 'RTX 4070', 'NVIDIA', 'GPU', 1500.00, 200, '/images/components/rtx-4070.jpg'),
+  (13, 'RTX 4060', 'NVIDIA', 'GPU', 627.00, 115, NULL),
   (14, 'RX 7900 XTX', 'AMD', 'GPU', 1050.00, 355, '/images/components/rx-7900-xtx.jpg'),
   (15, 'RX 7800 XT', 'AMD', 'GPU', 690.00, 263, NULL),
   (140, 'RTX 3050 6GB', 'NVIDIA', 'GPU', 230.00, 70, '/images/components/rtx-3050-6gb.jpg'),
-  (141, 'RTX 3060 12GB', 'NVIDIA', 'GPU', 380.00, 170, '/images/components/rtx-3060-12gb.jpg'),
+  (141, 'RTX 3060 12GB', 'NVIDIA', 'GPU', 420.00, 170, '/images/components/rtx-3060-12gb.jpg'),
   (142, 'RTX 5050 8GB', 'NVIDIA', 'GPU', 426.00, 130, NULL),
   (143, 'RTX 5060 8GB', 'NVIDIA', 'GPU', 501.00, 145, NULL),
   (144, 'RTX 5060 Ti 8GB', 'NVIDIA', 'GPU', 526.00, 180, NULL),
@@ -120,7 +122,15 @@ INSERT INTO components (id, name, brand, type, price, power_consumption, image_u
   (156, 'RX 9070 16GB', 'AMD', 'GPU', 920.00, 220, NULL),
   (157, 'RX 9070 XT 16GB', 'AMD', 'GPU', 950.00, 304, '/images/components/rx-9070-xt.jpg'),
   (158, 'Arc B570 10GB', 'Intel', 'GPU', 338.00, 150, NULL),
-  (159, 'Arc B580 12GB', 'Intel', 'GPU', 483.00, 190, NULL);
+  (159, 'Arc B580 12GB', 'Intel', 'GPU', 483.00, 190, NULL),
+  (160, 'RTX 3050 8GB', 'NVIDIA', 'GPU', 343.00, 130, NULL),
+  (161, 'RTX 3060 Ti', 'NVIDIA', 'GPU', 509.00, 200, NULL),
+  (162, 'RTX 3070', 'NVIDIA', 'GPU', 591.00, 220, NULL),
+  (163, 'RTX 4060 Ti 8GB', 'NVIDIA', 'GPU', 1080.00, 160, NULL),
+  (164, 'RTX 4070 SUPER', 'NVIDIA', 'GPU', 1300.00, 220, NULL),
+  (165, 'RTX 4070 Ti', 'NVIDIA', 'GPU', 1700.00, 285, NULL),
+  (166, 'RTX 4070 Ti SUPER', 'NVIDIA', 'GPU', 1890.00, 285, NULL),
+  (167, 'RTX 4080', 'NVIDIA', 'GPU', 1614.00, 320, NULL);
 
 INSERT INTO gpu_details (component_id, vram, length_mm, recommended_psu, performance_score) VALUES
   (10, 24, 336, 850, 36676),
@@ -148,7 +158,15 @@ INSERT INTO gpu_details (component_id, vram, length_mm, recommended_psu, perform
   (156, 16, 330, 650, 26039),
   (157, 16, 331, 750, 29464),
   (158, 10, 260, 550, 12473),
-  (159, 12, 268, 600, 14819);
+  (159, 12, 268, 600, 14819),
+  (160, 8, 224, 550, 6193),
+  (161, 8, 269, 600, 11916),
+  (162, 8, 286, 650, 13854),
+  (163, 8, 250, 550, 13292),
+  (164, 12, 269, 650, 20671),
+  (165, 12, 320, 700, 22608),
+  (166, 16, 308, 700, 24404),
+  (167, 16, 336, 750, 27724);
 
 -- ============ Motherboards ============
 INSERT INTO components (id, name, brand, type, price, power_consumption, image_url) VALUES

@@ -94,6 +94,17 @@ class AdvisorTest {
     }
 
     @Test
+    void intelGraphicsCardsAreNotRecommended() {
+        assertThat(parts.values()).anyMatch(p -> p.getName().startsWith("Arc"));
+        for (Use use : Use.values()) {
+            for (int budget = 600; budget <= 3000; budget += 200) {
+                assertThat(advisor.recommend(ask(budget, use, Resolution.FHD, null, 144)).builds())
+                        .allSatisfy(b -> assertThat(b.parts().gpuId() == null ? "" : gpu(b).getBrand()).isNotEqualTo("Intel"));
+            }
+        }
+    }
+
+    @Test
     void everyBuildFitsTogetherAndInTheBudget() {
         for (Use use : Use.values()) {
             for (int budget : new int[]{600, 700, 900, 1200, 1500, 2000, 3000, 6000, 20_000}) {
