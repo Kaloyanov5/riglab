@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.Map;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 
 @Schema(description = "PC Component response with type-specific details")
 public record ComponentResponse(
@@ -30,9 +31,18 @@ public record ComponentResponse(
                 component.getType(),
                 component.getPrice(),
                 component.getPowerConsumption(),
-                component.getImageUrl(),
+                imageOrIllustration(component),
                 details.isEmpty() ? null : details
         );
+    }
+
+    /** Folder of the category illustrations, shown for parts without their own photo. */
+    public static final String ILLUSTRATIONS = "/images/categories/";
+
+    private static String imageOrIllustration(Component component) {
+        String url = component.getImageUrl();
+        if (url != null && !url.isBlank()) return url;
+        return ILLUSTRATIONS + component.getType().name().toLowerCase(Locale.ROOT) + ".svg";
     }
 
     private static Map<String, Object> buildDetails(Component component) {

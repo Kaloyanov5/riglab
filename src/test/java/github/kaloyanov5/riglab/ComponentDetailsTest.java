@@ -53,6 +53,23 @@ class ComponentDetailsTest {
     }
 
     @Test
+    void aPartWithoutPhotoShowsTheIllustrationOfItsCurrentType() throws Exception {
+        String url = create("""
+                {"name":"X","brand":"B","type":"CPU","imageUrl":"/images/categories/cpu.svg"}""");
+        mvc.perform(get(url)).andExpect(jsonPath("$.imageUrl").value("/images/categories/cpu.svg"));
+
+        mvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"X","brand":"B","type":"GPU","imageUrl":"/images/categories/cpu.svg"}"""))
+                .andExpect(status().isOk());
+        mvc.perform(get(url)).andExpect(jsonPath("$.imageUrl").value("/images/categories/gpu.svg"));
+
+        mvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"X","brand":"B","type":"GPU","imageUrl":"/images/components/x.jpg"}"""))
+                .andExpect(status().isOk());
+        mvc.perform(get(url)).andExpect(jsonPath("$.imageUrl").value("/images/components/x.jpg"));
+    }
+
+    @Test
     void coolerAndCaseHeightsAreStored() throws Exception {
         String cooler = create("""
                 {"name":"X","brand":"B","type":"COOLER","coolerType":"Air","coolerHeightMm":158}""");

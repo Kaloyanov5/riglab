@@ -1,6 +1,7 @@
 package github.kaloyanov5.riglab;
 
 import github.kaloyanov5.riglab.config.CatalogSeeder;
+import github.kaloyanov5.riglab.dto.ComponentResponse;
 import github.kaloyanov5.riglab.entity.Build;
 import github.kaloyanov5.riglab.entity.Component;
 import github.kaloyanov5.riglab.entity.ComponentType;
@@ -74,6 +75,25 @@ class CatalogDataTest {
                 assertThat(c.getCoolerDetails().getHeightMm()).isPositive();
             }
         });
+    }
+
+    @Test
+    void everyImageExistsAndEveryPhotoIsCredited() throws Exception {
+        String credits = read("/images/credits.txt");
+        for (Component c : components.findAll()) {
+            String url = ComponentResponse.fromEntity(c).imageUrl();
+            assertThat(getClass().getResource("/static" + url)).as(c.getName() + " " + url).isNotNull();
+            if (!url.startsWith(ComponentResponse.ILLUSTRATIONS)) {
+                assertThat(credits).contains(url.substring(url.lastIndexOf('/') + 1));
+            }
+        }
+    }
+
+    private String read(String path) throws Exception {
+        try (var in = getClass().getResourceAsStream("/static" + path)) {
+            assertThat(in).as(path).isNotNull();
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
     }
 
     @Test
