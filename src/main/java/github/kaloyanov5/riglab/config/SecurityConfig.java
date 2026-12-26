@@ -63,15 +63,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/components/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/components/**").hasRole("ADMIN")
 
-                        // Build mutations require an authenticated user (USER or ADMIN)
-                        .requestMatchers(HttpMethod.POST, "/api/builds").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/api/builds/**").authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/api/builds/**").authenticated()
-                        .requestMatchers("/api/builds/me", "/api/builds/me/**").authenticated()
-
                         // Compatibility check is public — anyone can validate before saving
                         .requestMatchers(HttpMethod.POST, "/api/builds/check-compatibility",
                                 "/api/builds/check-compatibility/**").permitAll()
+
+                        // Saved builds are private: any user may save, only admins list everyone's,
+                        // and BuildService checks ownership of single builds
+                        .requestMatchers(HttpMethod.POST, "/api/builds").authenticated()
+                        .requestMatchers("/api/builds").hasRole("ADMIN")
+                        .requestMatchers("/api/builds/**").authenticated()
 
                         // Everything else (static pages, GET catalog, swagger) is public
                         .anyRequest().permitAll()

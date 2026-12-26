@@ -37,7 +37,7 @@ public class BuildController {
     private final ComponentService componentService;
 
     @GetMapping
-    @Operation(summary = "Get all builds (admin/debug)")
+    @Operation(summary = "Get all builds (admin only)")
     public ResponseEntity<List<BuildResponse>> getAllBuilds() {
         return ResponseEntity.ok(buildService.getAllBuilds());
     }
@@ -49,9 +49,10 @@ public class BuildController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get build by ID")
-    public ResponseEntity<BuildResponse> getBuildById(@Parameter(description = "Build ID") @PathVariable Long id) {
-        return ResponseEntity.ok(buildService.getBuildById(id));
+    @Operation(summary = "Get build by ID (owner or admin)")
+    public ResponseEntity<BuildResponse> getBuildById(@Parameter(description = "Build ID") @PathVariable Long id,
+                                                      Authentication authentication) {
+        return ResponseEntity.ok(buildService.getBuildById(id, authentication.getName()));
     }
 
     @PostMapping
