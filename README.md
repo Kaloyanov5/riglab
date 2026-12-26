@@ -154,6 +154,7 @@ docker push kaloyanov5/riglab:latest
 
 - `POST /api/builds` - запазва билд към профила (изисква вход; името на билд е уникално в рамките на потребителя).
 - `GET /api/builds/me` - връща билдовете на текущия потребител.
+- `GET /api/performance?cpuId=&gpuId=` - очаквани FPS в 20 игри за 1080p, 1440p и 4K. Числата и източниците им са в `src/main/resources/performance/games.json`.
 - `POST /api/builds/check-compatibility/batch` - батчова проверка: изпраща текущия билд и списък от кандидат-компоненти за конкретен слот, връща съвместимост и предупреждения наведнъж (използва се при избор на част в конфигуратора, за да се избегнат N HTTP заявки).
 
 ## 📁 Структура на проекта
@@ -165,6 +166,7 @@ src/main/java/github/kaloyanov5/riglab/
 ├── dto/             # Request/Response DTOs (Auth, Build, Compatibility, ...)
 ├── entity/          # User, Role, Build, Component + component_details/
 ├── exception/       # GlobalExceptionHandler
+├── performance/     # Очаквани FPS
 ├── repository/      # JPA repositories
 ├── security/        # Ограничение на заявките, reCAPTCHA
 └── service/         # UserService, BuildService, ComponentService, CompatibilityService, CustomUserDetailsService
