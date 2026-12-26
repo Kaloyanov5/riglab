@@ -9,6 +9,7 @@ RigLab е уеб приложение, което позволява на пот
 - Конфигурират PC с интерактивен конфигуратор и **жива проверка за съвместимост** (CPU/MB сокет, RAM тип и капацитет, M.2 слотове, PSU мощност, габарити на корпуса, **TDP на охладителя спрямо CPU**)
 - Регистрират потребителски акаунт и **запазват билдове към своя профил**
 - Сравняват компоненти от една категория един до друг
+- Ползват сайта на български или английски, на компютър или телефон
 - Управляват каталога и потребителите чрез защитен администраторски панел
 
 ## 🛠 Технологии
@@ -18,10 +19,10 @@ RigLab е уеб приложение, което позволява на пот
 | Backend | Java 23, Spring Boot 4.0.2 |
 | ORM | Spring Data JPA, Hibernate 7.2 |
 | Database | MySQL 8.x |
-| Security | Spring Security - session-cookie (JSESSIONID), DAO authentication, BCrypt |
+| Security | Spring Security - session-cookie (JSESSIONID), DAO authentication, BCrypt, CSRF защита, ограничение на заявките, Google reCAPTCHA v3 + v2 |
 | API Docs | SpringDoc OpenAPI / Swagger UI |
-| Frontend | HTML5, CSS3, Vanilla JavaScript, Inter (Google Fonts), Lucide icons |
-| Build Tool | Maven |
+| Frontend | React 19, TypeScript, React Router, Vite, Golos Text, Lucide icons |
+| Build Tool | Maven, npm |
 
 ## 🚀 Стартиране
 
@@ -29,6 +30,7 @@ RigLab е уеб приложение, което позволява на пот
 - Java 23+
 - MySQL 8.x (работещ на `localhost:3306`)
 - Maven
+- Node.js 24+
 
 ### Стъпки
 
@@ -44,22 +46,29 @@ RigLab е уеб приложение, което позволява на пот
    DB_PASSWORD=your_password
    ADMIN_USERNAME=admin
    ADMIN_PASSWORD=change_me
+   CAPTCHA_ENABLED=false
    ```
    При първоначално стартиране се създава администраторски акаунт от тези променливи и автоматично се зарежда seed-ът от компоненти (`src/main/resources/seed/catalog.sql`).
 
-3. Стартирайте приложението:
+   Входът и регистрацията са защитени с Google reCAPTCHA. С `CAPTCHA_ENABLED=true` (по подразбиране) са нужни две двойки ключове, описани в `.env.example`; без тях приложението не стартира.
+
+3. Изградете потребителския интерфейс и стартирайте приложението:
    ```bash
+   cd frontend && npm ci && npm run build && cd ..
    ./mvnw spring-boot:run
    ```
 
+   При работа по интерфейса: `npm run dev` в `frontend/` го отваря на http://localhost:5173 и препраща заявките към приложението на порт 8080.
+
 4. Отворете в браузъра:
    - Приложение: http://localhost:8080
-   - Каталог: http://localhost:8080/pages/components.html
-   - Сравнение: http://localhost:8080/pages/compare.html
-   - Вход / Регистрация: http://localhost:8080/pages/login.html
-   - Запазени билдове: http://localhost:8080/pages/builds.html
+   - Конфигуратор: http://localhost:8080/configurator
+   - Каталог: http://localhost:8080/catalog
+   - Сравнение: http://localhost:8080/compare
+   - Вход / Регистрация: http://localhost:8080/login
+   - Запазени билдове: http://localhost:8080/builds
    - Swagger UI: http://localhost:8080/swagger-ui.html
-   - Admin панел: http://localhost:8080/pages/admin.html
+   - Admin панел: http://localhost:8080/admin
 
 ## 🐳 Стартиране с Docker
 
@@ -74,10 +83,11 @@ RigLab е уеб приложение, което позволява на пот
 ```bash
 git clone https://github.com/Kaloyanov5/riglab.git
 cd riglab
+cp .env.example .env      # после попълнете паролите и ключовете
 docker compose up -d --build
 ```
 
-След като контейнерите се вдигнат, приложението е достъпно на http://localhost:8080 (Swagger UI: http://localhost:8080/swagger-ui.html). По желание може да копирате `.env.example` като `.env` и да зададете собствени пароли преди стартиране.
+След като контейнерите се вдигнат, приложението е достъпно на http://localhost:8080 (Swagger UI: http://localhost:8080/swagger-ui.html). В `.env` задайте собствени пароли и попълнете ключовете за reCAPTCHA (или задайте `CAPTCHA_ENABLED=false`).
 
 Спиране:
 ```bash
@@ -89,7 +99,7 @@ docker compose down -v     # + изтрива тома с данните на б
 
 | Файл | Роля |
 |---|---|
-| `Dockerfile` | Multi-stage build на бекенда: Maven + JDK 23 компилира fat-jar, който се копира в лек Temurin 23 JRE образ (стартиран като non-root потребител). |
+| `Dockerfile` | Multi-stage build: Node изгражда интерфейса, Maven + JDK 23 компилира fat-jar заедно с него, който се копира в лек Temurin 23 JRE образ (стартиран като non-root потребител). |
 | `compose.yml` | Дефинира и свързва двете услуги — `app` и `db` — заедно с обща мрежа и том за данните. |
 | `.dockerignore` | Изключва `target/`, `.git`, документи и др. от build контекста за по-малък и бърз build. |
 | `.env.example` | Примерни environment променливи (копира се като `.env`). |
@@ -98,7 +108,7 @@ docker compose down -v     # + изтрива тома с данните на б
 
 | Услуга | Образ | Порт | Роля |
 |---|---|---|---|
-| `app` | `kaloyanov5/riglab` (собствен) | `8080` | Spring Boot бекенд, който обслужва REST API-то **и** статичния frontend от един fat-jar. |
+| `app` | `kaloyanov5/riglab` (собствен) | `8080` | Spring Boot бекенд, който обслужва REST API-то **и** React интерфейса от един fat-jar. |
 | `db` | `mysql:8.4` (официален) | `3306` | MySQL база данни за компоненти, потребители и билдове. Зарежда seed-а от `seed/catalog.sql`, когато каталогът е празен. |
 
 ### Комуникация между услугите
@@ -131,7 +141,7 @@ docker push kaloyanov5/riglab:latest
 - **USER** - може да създава, преглежда и трие собствените си билдове.
 - **ADMIN** - има пълен достъп до администраторския панел и CRUD операциите върху компоненти и потребители.
 
-Сесиите се поддържат чрез `JSESSIONID` cookie. Endpoints:
+Сесиите се поддържат чрез `JSESSIONID` cookie. Всяка заявка, която променя данни, трябва да върне стойността на cookie-то `XSRF-TOKEN` в хедър `X-XSRF-TOKEN`. Грешките съдържат код (например `BAD_CREDENTIALS`), който интерфейсът превежда. Endpoints:
 
 | Метод | Път | Описание |
 |---|---|---|
@@ -144,23 +154,29 @@ docker push kaloyanov5/riglab:latest
 
 - `POST /api/builds` - запазва билд към профила (изисква вход; името на билд е уникално в рамките на потребителя).
 - `GET /api/builds/me` - връща билдовете на текущия потребител.
-- `POST /api/builds/check-compatibility/batch` - батчова проверка: изпраща текущия билд и списък от кандидат-компоненти за конкретен слот, връща съвместимост и предупреждения наведнъж (използва се от dropdown-ите на конфигуратора, за да се избегнат N HTTP заявки).
+- `POST /api/builds/check-compatibility/batch` - батчова проверка: изпраща текущия билд и списък от кандидат-компоненти за конкретен слот, връща съвместимост и предупреждения наведнъж (използва се при избор на част в конфигуратора, за да се избегнат N HTTP заявки).
 
 ## 📁 Структура на проекта
 
 ```
 src/main/java/github/kaloyanov5/riglab/
 ├── config/          # SecurityConfig, OpenAPI, admin bootstrap
-├── controller/      # AuthController, BuildController, ComponentController, UserController
+├── controller/      # AuthController, BuildController, ComponentController, UserController, PageController
 ├── dto/             # Request/Response DTOs (Auth, Build, Compatibility, ...)
 ├── entity/          # User, Role, Build, Component + component_details/
 ├── exception/       # GlobalExceptionHandler
 ├── repository/      # JPA repositories
+├── security/        # Ограничение на заявките, reCAPTCHA
 └── service/         # UserService, BuildService, ComponentService, CompatibilityService, CustomUserDetailsService
 
 src/main/resources/
 ├── application.yaml # DB и init настройки
 ├── seed/catalog.sql  # Каталог с компоненти, зарежда се само при празна база
-└── static/          # Frontend (pages/, js/, css/, assets/)
+└── static/images/   # Илюстрации и снимки на частите
+
+frontend/            # Потребителски интерфейс (React + TypeScript)
+└── src/
+    ├── i18n/        # Текстове на български и английски
+    └── pages/       # Страниците на сайта
 ```
 
