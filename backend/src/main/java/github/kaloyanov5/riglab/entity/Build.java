@@ -56,6 +56,10 @@ public class Build {
     @Positive
     private Double totalPrice;
 
+    /** Part of the public link. Empty while the build is not shared. */
+    @Column(unique = true, length = 32)
+    private String shareToken;
+
     public List<Component> getRamSticks() {
         List<Component> list = new ArrayList<>();
         if (ram1 != null) list.add(ram1);

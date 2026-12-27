@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BuildRepository extends JpaRepository<Build, Long> {
@@ -16,6 +17,8 @@ public interface BuildRepository extends JpaRepository<Build, Long> {
     List<Build> findByOwner(User owner);
 
     List<Build> findByOwnerOrderByIdDesc(User owner);
+
+    Optional<Build> findByShareToken(String shareToken);
 
     boolean existsByOwnerAndNameIgnoreCase(User owner, String name);
 

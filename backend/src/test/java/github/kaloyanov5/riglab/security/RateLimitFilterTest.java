@@ -18,7 +18,8 @@ class RateLimitFilterTest {
 
     private final RateLimitFilter filter = new RateLimitFilter(
             new RateLimitProperties(new Limit(2, Duration.ofMinutes(1)), new Limit(1, Duration.ofMinutes(10)),
-                    new Limit(3, Duration.ofMinutes(1)), new Limit(2, Duration.ofMinutes(1))),
+                    new Limit(3, Duration.ofMinutes(1)), new Limit(2, Duration.ofMinutes(1)),
+                    new Limit(4, Duration.ofMinutes(1))),
             new ErrorWriter(JsonMapper.builder().build()));
 
     private MockHttpServletResponse call(String method, String path, String address) throws Exception {
@@ -69,6 +70,13 @@ class RateLimitFilterTest {
         for (int i = 0; i < 2; i++) assertThat(call("POST", "/api/recommendations", "a").getStatus()).isEqualTo(200);
         assertThat(call("POST", "/api/recommendations", "a").getStatus()).isEqualTo(429);
         assertThat(call("GET", "/api/recommendations/examples", "a").getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void suggestionsHaveTheirOwnLimit() throws Exception {
+        for (int i = 0; i < 4; i++) assertThat(call("POST", "/api/recommendations/swaps", "a").getStatus()).isEqualTo(200);
+        assertThat(call("POST", "/api/recommendations/swaps", "a").getStatus()).isEqualTo(429);
+        assertThat(call("POST", "/api/recommendations", "a").getStatus()).isEqualTo(200);
     }
 
     @Test

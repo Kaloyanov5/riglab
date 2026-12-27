@@ -61,6 +61,12 @@ public final class BuildRules {
     static final int ENTRY_BOARD_MAX_WATTS = 65;
     static final List<String> ENTRY_CHIPSETS = List.of("A520", "A620", "H610", "H810");
 
+    /**
+     * Graphics cards of these makers stay in the catalog but are not recommended. This is a choice, not a
+     * measurement: Intel's are newer to the market, and their drivers have a shorter record than the others'.
+     */
+    static final List<String> NOT_RECOMMENDED_GPU_BRANDS = List.of("Intel");
+
     /** With a cheaper processor than this share of the card's price, the card would soon outlive it. */
     static final double MIN_CPU_TO_GPU_PRICE = 0.12;
 
@@ -73,6 +79,12 @@ public final class BuildRules {
     static final double EDITING_CPU_TOP = 42_000;
     static final double EDITING_GPU_TOP = 30_000;
     static final double EDITING_CPU_WEIGHT = 0.6;
+
+    /** A suggested swap must raise the score, and the average FPS, at least this many times to be worth the trouble. */
+    static final double WORTH_SWAPPING = 1.03;
+    /** A part that replaces one that does not fit may cost this many times more, before a slower one is offered instead. */
+    static final double FIX_PRICE_LIMIT = 1.25;
+    static final int MAX_SUGGESTIONS = 3;
 
     /** A game below this share of the target is mentioned as a drawback. */
     static final double FAR_FROM_TARGET = 0.75;

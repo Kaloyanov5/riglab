@@ -36,7 +36,7 @@ class BuildGenerator {
     BuildGenerator(List<Component> catalog, CompatibilityService compatibility) {
         this.compatibility = compatibility;
         for (ComponentType type : ComponentType.values()) parts.put(type, new ArrayList<>());
-        catalog.stream().filter(BuildGenerator::wellKnown)
+        catalog.stream().filter(BuildGenerator::recommendable)
                 .sorted(Comparator.comparingInt(Candidate::price).thenComparing(BuildGenerator::speed, Comparator.reverseOrder()))
                 .forEach(part -> parts.get(part.getType()).add(part));
     }
@@ -163,6 +163,12 @@ class BuildGenerator {
             case COOLER -> p.getCoolerDetails() != null && known(p.getCoolerDetails().getSupportedSockets(), p.getCoolerDetails().getMaxTdp())
                     && (p.getCoolerDetails().getHeightMm() != null || !"Air".equalsIgnoreCase(p.getCoolerDetails().getCoolerType()));
         };
+    }
+
+    /** Whether to put this part into a build ourselves. */
+    static boolean recommendable(Component p) {
+        return wellKnown(p) && !(p.getType() == GPU
+                && NOT_RECOMMENDED_GPU_BRANDS.stream().anyMatch(brand -> brand.equalsIgnoreCase(p.getBrand())));
     }
 
     private static boolean known(Object... values) {

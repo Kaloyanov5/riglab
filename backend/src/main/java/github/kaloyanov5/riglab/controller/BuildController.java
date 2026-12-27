@@ -87,6 +87,19 @@ public class BuildController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/{id}/share")
+    @Operation(summary = "Share a build (must be owner)", description = "Anyone with the token can then see the build, but not whose it is.")
+    public BuildResponse shareBuild(@PathVariable Long id, Authentication authentication) {
+        return buildService.shareBuild(id, authentication.getName());
+    }
+
+    @DeleteMapping("/{id}/share")
+    @Operation(summary = "Stop sharing a build (owner or admin)")
+    public ResponseEntity<Void> stopSharingBuild(@PathVariable Long id, Authentication authentication) {
+        buildService.stopSharingBuild(id, authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/check-compatibility")
     @Operation(summary = "Check build compatibility (no save)")
     public ResponseEntity<CompatibilityResult> checkCompatibility(@Valid @RequestBody BuildRequest request) {

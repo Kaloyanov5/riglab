@@ -106,7 +106,7 @@ function Builds({ ask, builds, parts }: { ask: Ask; builds: Suggested[]; parts: 
     },
     ...games.map((game, i) => ({
       label: `${game.name}, FPS`,
-      cell: (b: Suggested) => <Fps fps={b.games[i].fps} target={ask.target} />,
+      cell: (b: Suggested) => <Fps fps={b.games[i].fps} target={b.games[i].target} />,
     })),
     ...PART_ROWS.map(type => ({
       label: t(`type.${type}`),

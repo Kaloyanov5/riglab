@@ -1,6 +1,7 @@
 package github.kaloyanov5.riglab.recommendation;
 
 import github.kaloyanov5.riglab.dto.MessageCode;
+import github.kaloyanov5.riglab.entity.Component;
 import github.kaloyanov5.riglab.exception.ApiException;
 import github.kaloyanov5.riglab.performance.Game;
 import github.kaloyanov5.riglab.performance.Games;
@@ -8,6 +9,7 @@ import github.kaloyanov5.riglab.performance.Resolution;
 import github.kaloyanov5.riglab.recommendation.Recommendation.Example;
 import github.kaloyanov5.riglab.recommendation.Recommendation.Kind;
 import github.kaloyanov5.riglab.repository.ComponentRepository;
+import github.kaloyanov5.riglab.service.BuildService;
 import github.kaloyanov5.riglab.service.CompatibilityService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -36,14 +38,30 @@ public class RecommendationService {
     private final ComponentRepository components;
     private final Games games;
     private final CompatibilityService compatibility;
+    private final BuildService builds;
 
     @Transactional(readOnly = true)
     public Recommendation recommend(RecommendationRequest request) {
+        checkGames(request.games(), request.target());
+        return advisor().recommend(request);
+    }
+
+    /** Swaps that fix the build, or make it faster without making it dearer. */
+    @Transactional(readOnly = true)
+    public List<Suggestion> suggest(SuggestionRequest request) {
+        checkGames(request.games(), request.target());
+        List<Component> catalog = components.findAll();
+        List<Game> picked = request.games() == null || request.games().isEmpty() ? games.all()
+                : games.all().stream().filter(g -> request.games().contains(g.id())).toList();
+        return new Suggester(catalog, compatibility).suggest(builds.buildFromRequest(request.build()),
+                new Goal(request.use(), request.resolution(), request.target(), picked));
+    }
+
+    private void checkGames(List<String> asked, int target) {
         List<String> known = games.all().stream().map(Game::id).toList();
-        if (!TARGETS.contains(request.target()) || request.games() != null && !known.containsAll(request.games())) {
+        if (!TARGETS.contains(target) || asked != null && !known.containsAll(asked)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, MessageCode.INVALID_REQUEST);
         }
-        return advisor().recommend(request);
     }
 
     /**

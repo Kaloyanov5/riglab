@@ -5,6 +5,7 @@ import github.kaloyanov5.riglab.exception.ApiException;
 import org.springframework.http.HttpStatus;
 import github.kaloyanov5.riglab.dto.BuildRequest;
 import github.kaloyanov5.riglab.dto.BuildResponse;
+import github.kaloyanov5.riglab.dto.SharedBuildResponse;
 import github.kaloyanov5.riglab.entity.Build;
 import github.kaloyanov5.riglab.entity.Component;
 import github.kaloyanov5.riglab.entity.Role;
@@ -16,13 +17,17 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class BuildService {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final BuildRepository buildRepository;
     private final ComponentService componentService;
@@ -93,6 +98,36 @@ public class BuildService {
                 .orElseThrow(() -> new ResourceNotFoundException(MessageCode.BUILD_NOT_FOUND));
         assertOwnedBy(build, currentUsername);
         buildRepository.delete(build);
+    }
+
+    /** Only the owner may publish a build. Sharing it again returns the same link. */
+    @Transactional
+    public BuildResponse shareBuild(Long id, String currentUsername) {
+        Build build = buildRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageCode.BUILD_NOT_FOUND));
+        if (build.getOwner() == null || !build.getOwner().getUsername().equals(currentUsername)) {
+            throw new AccessDeniedException("You do not own this build");
+        }
+        if (build.getShareToken() == null) {
+            byte[] token = new byte[16];
+            RANDOM.nextBytes(token);
+            build.setShareToken(HexFormat.of().formatHex(token));
+        }
+        return BuildResponse.fromEntity(build);
+    }
+
+    /** The old link stops working for good: sharing again makes a new one. An admin may do this too. */
+    @Transactional
+    public void stopSharingBuild(Long id, String currentUsername) {
+        Build build = buildRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageCode.BUILD_NOT_FOUND));
+        assertOwnedBy(build, currentUsername);
+        build.setShareToken(null);
+    }
+
+    public SharedBuildResponse getSharedBuild(String token) {
+        return buildRepository.findByShareToken(token).map(SharedBuildResponse::fromEntity)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageCode.LINK_NOT_FOUND));
     }
 
     private void assertOwnedBy(Build build, String currentUsername) {

@@ -3,6 +3,8 @@ package github.kaloyanov5.riglab.dto;
 import github.kaloyanov5.riglab.entity.Build;
 import github.kaloyanov5.riglab.entity.Component;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.util.List;
 
 public record BuildResponse(
@@ -18,7 +20,9 @@ public record BuildResponse(
         List<ComponentResponse> storageDevices,
         List<ComponentResponse> coolers,
         Double totalPrice,
-        Integer totalPowerConsumption
+        Integer totalPowerConsumption,
+        @Schema(description = "Part of the public link, or null if the build is not shared")
+        String shareToken
 ) {
     public static BuildResponse fromEntity(Build build) {
         int totalPower = calculateTotalPower(build);
@@ -36,11 +40,12 @@ public record BuildResponse(
                 build.getStorageDevices().stream().map(ComponentResponse::fromEntity).toList(),
                 build.getCoolers().stream().map(ComponentResponse::fromEntity).toList(),
                 build.getTotalPrice(),
-                totalPower
+                totalPower,
+                build.getShareToken()
         );
     }
 
-    private static int calculateTotalPower(Build build) {
+    static int calculateTotalPower(Build build) {
         int total = 0;
         if (build.getCpu() != null && build.getCpu().getPowerConsumption() != null) {
             total += build.getCpu().getPowerConsumption();

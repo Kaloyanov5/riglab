@@ -6,7 +6,7 @@ import java.util.Collection;
 
 /**
  * Estimates FPS from two scores. Each frame is prepared by the processor and drawn by the graphics card,
- * so the slower of the two decides: FPS = the lower of what each could reach alone.
+ * so the slower of the two decides: FPS = the lower of what each could reach alone, up to the game's own limit.
  */
 public final class PerformanceEstimator {
 
@@ -18,6 +18,7 @@ public final class PerformanceEstimator {
     public static Estimate estimate(Game game, int gamingScore, int performanceScore, Resolution resolution) {
         double cpu = game.cpu() * gamingScore / 1000;
         double gpu = game.gpu().get(resolution) * performanceScore / 1000;
+        if (game.maxFps() != null && Math.min(cpu, gpu) >= game.maxFps()) return new Estimate(game.maxFps(), Limit.GAME);
         Limit limit = gpu > cpu * NOTICEABLE_GAP ? Limit.CPU
                 : cpu > gpu * NOTICEABLE_GAP ? Limit.GPU
                 : Limit.BALANCED;

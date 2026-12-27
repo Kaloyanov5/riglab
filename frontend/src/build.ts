@@ -78,6 +78,7 @@ export function useBuild(parts: Part[]) {
   return {
     chosen, choose, name: stored.name,
     setName: (name: string) => setStored(old => ({ ...old, name })),
+    replace: (ids: BuildIds) => setStored(old => ({ ...old, ids: slotsOf(ids) })),
     clear: () => setStored({ ids: {} }),
   }
 }

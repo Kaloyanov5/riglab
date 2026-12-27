@@ -64,6 +64,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (path.startsWith("/api/auth/login")) return "login";
         if (path.startsWith("/api/auth/register")) return "register";
         if (path.startsWith("/api/builds/check-compatibility")) return "check";
+        if (path.startsWith("/api/recommendations/swaps")) return "suggest";
         if (path.startsWith("/api/recommendations")) return "generate";
         return null;
     }
